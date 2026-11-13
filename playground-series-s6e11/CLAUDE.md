@@ -864,7 +864,7 @@ Expectation: ±0.0003 (most likely slightly worse: more noise LLR terms). Prior 
 | 11-13 18:02 | fold-honest TE (m=200) of string parts of the "null" fields | distance: value .510, int .506, **frac .523**, last .510; card_age .510; time_of_day .502; balance value .537, **int .556**, frac .508; customer_age .645 | the zero-signal fields' label signal is in their *digits* (distance's decimal part), the digit-key family the public TE members and the LMs already hold. Explains PR-25/26 |
 | 11-13 18:05 | PR-23 tree arms, seed 1 (CPU) | control 0.94619, ic **0.94685**, drop5 **0.94676** | replicates seed 0: mean gain ic **+0.00056**, drop5 **+0.00045** → a real solo effect for trees (raw XGB d3) |
 
-**PR-27 (11-13 18:10, before the number): the structure on the strongest tree family (digit-key TE shallow trees).** The
+**PR-27 (11-13 18:06, before the number): the structure on the strongest tree family (digit-key TE shallow trees).** The
 best single in the pool is a digit/per-value TE shallow tree (megayak .95147); our raw-XGB lever was +0.0005 solo. Pilot
 `src/dte_pilot.py`, fold 1, XGB d3 max_bin 2048 lr .05: features = raw + fold-safe TE (sklearn TargetEncoder, inner 5-fold,
 fold-train only) of every field's exact value and of the 6 floats' digit keys (`ebm_leg.digit_keys` + int/frac parts).
