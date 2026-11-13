@@ -33,6 +33,9 @@ DATA = Path(__file__).parent.parent / "data"
 OUT = Path(__file__).parent.parent / "results" / "_aug"
 
 
+DEVICE = "cuda"
+
+
 def redraw(X: pd.DataFrame, rows: np.ndarray, block: list[str], k: int, rng: np.random.Generator) -> pd.DataFrame:
     """k copies of X.iloc[rows], block columns taken jointly from random rows of the same set."""
     parts = []
@@ -49,7 +52,7 @@ def fit_eval(Xtr: pd.DataFrame, ytr: np.ndarray, Xva: pd.DataFrame, yva: np.ndar
              ic: list[list[str]] | None = None) -> tuple[float, int, np.ndarray]:
     dtr = xgb.DMatrix(Xtr, ytr, enable_categorical=True)
     dva = xgb.DMatrix(Xva, yva, enable_categorical=True)
-    p = {"objective": "binary:logistic", "eval_metric": "auc", "tree_method": "hist", "device": "cuda",
+    p = {"objective": "binary:logistic", "eval_metric": "auc", "tree_method": "hist", "device": DEVICE,
          "max_depth": 3, "learning_rate": 0.05, "max_bin": 2048, "subsample": 0.8, "colsample_bytree": 0.8,
          "min_child_weight": 5, "seed": seed}
     if ic is not None:
@@ -69,14 +72,21 @@ def main() -> None:
     ap.add_argument("--arms", default="control,dup,aug")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--drop", default="", help="comma list of fields to drop (zero-signal fields)")
+    ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
     block = a.block.split(",")
+    global DEVICE
+    DEVICE = a.device
     df = build_features(pl.read_csv(DATA / "train.csv"))
     y = df[TARGET].to_numpy()
     folds = fold_assignment(y, n_splits=5)
-    X = df.select(RAW_COLS).to_pandas()
+    keep = [c for c in RAW_COLS if c not in a.drop.split(",")]
+    X = df.select(keep).to_pandas()
+    block = [b for b in block if b in keep]
     for c in CAT_COLS:
-        X[c] = X[c].astype("category")
+        if c in X:
+            X[c] = X[c].astype("category")
     tr, va = np.flatnonzero(folds != a.fold), np.flatnonzero(folds == a.fold)
     Xtr, ytr = X.iloc[tr].reset_index(drop=True), y[tr]
     pos = np.flatnonzero(ytr == 1)
@@ -87,7 +97,7 @@ def main() -> None:
         if arm in ("control", "ic"):
             Xa, ya = Xtr, ytr
             if arm == "ic":
-                ic = [[c for c in RAW_COLS if c not in block]] + [[b] for b in block]
+                ic = [[c for c in keep if c not in block]] + [[b] for b in block]
         elif arm == "dup":
             Xa = pd.concat([Xtr] + [Xtr.iloc[pos]] * a.k, ignore_index=True)
             ya = np.concatenate([ytr, np.ones(len(pos) * a.k, dtype=ytr.dtype)])
@@ -101,7 +111,7 @@ def main() -> None:
             ya = np.concatenate([ytr, np.ones(len(pos) * a.k, dtype=ytr.dtype), np.zeros(len(Xn), dtype=ytr.dtype)])
         else:
             raise ValueError(arm)
-        for c in CAT_COLS:
+        for c in [c for c in CAT_COLS if c in Xa]:
             Xa[c] = pd.Categorical(Xa[c], categories=X[c].cat.categories)
         auc, it, pred = fit_eval(Xa, ya, X.iloc[va], y[va], a.seed, ic)
         np.save(OUT / f"f{a.fold}_{arm}_k{a.k}_s{a.seed}{a.tag}.npy", pred)

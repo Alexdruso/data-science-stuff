@@ -844,3 +844,12 @@ independent of every other field). Paired reference arm B 0.94898. Question: do 
 0.0011)? **Bar:** solo ≥ arm B + 0.0005 or fold_member delta ≥ +0.0001. Expectation: ±0.0002. Prior 5%.
 | 11-13 15:44 | harvest 33 (kernels since 14:30): denpugovkin scale-aware digit GLM (`ext/ko33`, parquet → `ext/ko33_conv`; fold 5 NaN in the published checkpoint → fold-level read only), giannhs / mathsonchain = submissions only | dgglm parent f1 0.94983, scale_glm 0.94926 | fold_member deltas **+0.000005 / −0.000006**, joint −0.000052 → null |
 | 11-13 15:47 | independence at the distribution level (numeric B fields as 10 quantile bins, LGBM multiclass log-loss gain from the other 23 fields; null = field permuted) | positives: distance −.094 (null −.092), card_age −.095 (−.089), customer_age −.095 (−.103), balance −.098 (−.086), time_of_day −.100 (−.101); negatives: within ±.012 of null except customer_age +.022 | no shape/spread dependence in positives either → PR-24's −0.0011 is not explained by B↔R dependence; the joint LM's R part is better when the B tokens are present (training-dynamics/regularisation effect, not structure) |
+| 11-13 16:18 | XGB d3 without the 5 zero-signal fields (fold 1, CPU) | control **0.94675** (+0.00032 over all fields 0.94643); + ic 0.94690 | for trees most of ic's gain is "stop splitting on noise fields" |
+| 11-13 16:38 | **PR-25 LM without the 5 zero-signal fields** (19 fields, fit 46 min at 534 rows/s) | first **0.94845** vs arm B 0.94898 (−0.0005); fold_member **−0.000064**, rho(mega) .979 | **FAIL**. Opposite of trees: the LM is better *with* the noise fields (their LM terms also help at scoring time: drop5 on the ep10 colllr −0.0003) |
+
+**PR-26 (11-13 16:40, before the number): does the LM gain from extra independent positions?** Arm-B recipe (compact
+label-first distilgpt2 ep10, fold 1, K=4) + 5 extra fields = row-shuffled copies of the 5 zero-signal fields (fresh draws,
+independent of everything incl. the row's own copies) → 29 fields. If the LM's gain from noise fields is extra
+positions/compute or spurious-context evidence, this arm beats arm B; if it is something specific to the real columns, it
+loses. **Bar:** solo ≥ arm B + 0.0005 (0.94948) or fold_member ≥ +0.0001 → a "wide" LM axis worth a 5-fold leg.
+Expectation: ±0.0003 (most likely slightly worse: more noise LLR terms). Prior 5%.
