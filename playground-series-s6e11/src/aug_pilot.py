@@ -45,12 +45,16 @@ def redraw(X: pd.DataFrame, rows: np.ndarray, block: list[str], k: int, rng: np.
     return pd.concat(parts, ignore_index=True)
 
 
-def fit_eval(Xtr: pd.DataFrame, ytr: np.ndarray, Xva: pd.DataFrame, yva: np.ndarray, seed: int) -> tuple[float, int, np.ndarray]:
+def fit_eval(Xtr: pd.DataFrame, ytr: np.ndarray, Xva: pd.DataFrame, yva: np.ndarray, seed: int,
+             ic: list[list[str]] | None = None) -> tuple[float, int, np.ndarray]:
     dtr = xgb.DMatrix(Xtr, ytr, enable_categorical=True)
     dva = xgb.DMatrix(Xva, yva, enable_categorical=True)
     p = {"objective": "binary:logistic", "eval_metric": "auc", "tree_method": "hist", "device": "cuda",
          "max_depth": 3, "learning_rate": 0.05, "max_bin": 2048, "subsample": 0.8, "colsample_bytree": 0.8,
          "min_child_weight": 5, "seed": seed}
+    if ic is not None:
+        cols = list(Xtr.columns)
+        p["interaction_constraints"] = str([[cols.index(c) for c in g] for g in ic])
     b = xgb.train(p, dtr, 3000, evals=[(dva, "va")], early_stopping_rounds=300, verbose_eval=False)
     pred = b.predict(dva, iteration_range=(0, b.best_iteration + 1))
     del dtr, dva
@@ -79,8 +83,11 @@ def main() -> None:
     rng = np.random.default_rng(a.seed)
     OUT.mkdir(parents=True, exist_ok=True)
     for arm in a.arms.split(","):
-        if arm == "control":
+        ic = None
+        if arm in ("control", "ic"):
             Xa, ya = Xtr, ytr
+            if arm == "ic":
+                ic = [[c for c in RAW_COLS if c not in block]] + [[b] for b in block]
         elif arm == "dup":
             Xa = pd.concat([Xtr] + [Xtr.iloc[pos]] * a.k, ignore_index=True)
             ya = np.concatenate([ytr, np.ones(len(pos) * a.k, dtype=ytr.dtype)])
@@ -96,7 +103,7 @@ def main() -> None:
             raise ValueError(arm)
         for c in CAT_COLS:
             Xa[c] = pd.Categorical(Xa[c], categories=X[c].cat.categories)
-        auc, it, pred = fit_eval(Xa, ya, X.iloc[va], y[va], a.seed)
+        auc, it, pred = fit_eval(Xa, ya, X.iloc[va], y[va], a.seed, ic)
         np.save(OUT / f"f{a.fold}_{arm}_k{a.k}_s{a.seed}{a.tag}.npy", pred)
         print(f"fold {a.fold} arm {arm:8s} k {a.k} seed {a.seed} auc {auc:.5f} iters {it}", flush=True)
 

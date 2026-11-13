@@ -245,6 +245,7 @@ def main() -> None:
                     help="label any only: add ALL of the fold's val rows to the fit without a label field "
                          "(label-free density over the rows that get scored; all of them, so they are alike)")
     ap.add_argument("--unlab_test", type=float, default=0.0, help="same for this fraction of the test rows")
+    ap.add_argument("--cols", default="", help="comma list: model only these fields (PR-23: the dependent block R)")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     reads = READS if a.label == "any" else (a.label,)
@@ -263,6 +264,10 @@ def main() -> None:
     y = ref[TARGET].to_numpy().astype(int)
     folds = fold_assignment(y)
     cols = [c for c in tr.columns if c not in ("id", TARGET)]
+    if a.cols:
+        keep_cols = a.cols.split(",")
+        assert set(keep_cols) <= set(cols), set(keep_cols) - set(cols)
+        cols = [c for c in cols if c in keep_cols]
     t0 = time.time()
     tb = Table([tr, te, og], cols, tok)
     ntr, nte = len(tr), len(te)

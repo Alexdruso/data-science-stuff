@@ -822,3 +822,13 @@ per-value naive-Bayes LLRs for B) and in EBM (pairs restricted to R); pool pass 
 Honest expectation: shallow trees already find B nearly additive (d2 ≈ d3), so the solo gain is small (+0.0001–0.0003)
 and the pool (LM-dominated) absorbs it; the LM version is where the structure could matter (LM fits all 24-field
 dependencies from 9.35k positives). Prior 12%.
+| 11-13 15:55 | **PR-23 tree arms** (fold 1, XGB d3 max_bin 2048 GPU, seed 0) | control **0.94643**; ic (B only in single-feature trees) **0.94689**; dup×3 0.94626; aug×3 0.94601 | ic **+0.00046**, 0.00004 short of the +0.0005 bar → **FAIL as registered** (bar unmoved). Resampling B *hurts* (aug − dup −0.00025), so augmentation is dead; the additive constraint is the part with signal (dup shows extra positive weight alone costs −0.00017) |
+
+**PR-24 (11-13 15:58, before any number): structural LM = LM over R + naive-Bayes B terms.** Compact label-first LM
+(`clm_leg.py --cols R`, distilgpt2, 25% negatives, ep10, lr 2e-4, bs 64, K=4 = arm B's recipe, fold 1) on the 11
+dependent fields only; leg = its LLR + Σ_B 1-D LLRs (`src/nb_block.py`, 1-D LightGBM per B field, fold-honest).
+Paired reference: PR-18 arm B (compact label-first, all 24 fields, f1 0.94898). Rationale: the LM fits P(x|y) jointly
+over 24 fields from 9.35k positives; 13 of them are independent of everything given y, so the joint LM spends capacity
+and positives on dependencies that do not exist, and its LLR carries their noise. Rows are also 2× shorter (faster).
+**Bar:** solo ≥ arm B + 0.0005 (0.94948), or fold_member_eval delta ≥ +0.0001 → 5-fold leg. Honest expectation:
+the LM already learns near-independence; solo ± 0.0003 vs B, absorbed. Prior 12%.
