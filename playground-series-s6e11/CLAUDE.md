@@ -876,7 +876,7 @@ pool absorbs (lesson 7: improved legs deliver ~0 to a strong stack). Prior 8%.
 | 11-13 18:11 | **PR-27 digit/per-value TE shallow trees ± structure** (`src/dte_pilot.py`, fold 1, 72 fold-safe TE columns, XGB d3 CPU) | A all **0.94948**; B without raw zero-signal fields 0.94947; C + interaction groups 0.94944 (megayak shallow tree fold 1: 0.95038) | **FAIL**: once the TE columns exist the structure adds nothing (the raw-XGB +0.0005 was noise-field overfitting that TE already removes). Structure axis fully closed for trees, EBM and LMs |
 | 11-13 19:08 | **instrument calibration**: arm-B recipe (compact label-first distilgpt2 ep10, fold 1) with `--seed 1` | seed 0 **0.94898**, seed 1 **0.94890** (corr .987); 2-seed mean **0.94948** | fold-1 LM seed noise ≈ 0.0001 → PR-24/25/26 deltas (−0.0011/−0.0005/−0.0015) are real. 2-seed mean +0.0005 solo but fold_member −0.000003 (single −0.000017) → seed averaging absorbed, as PR-15 |
 
-### 11-13 hand-off (19:15; harvest re-check pending ~21:00)
+### 11-13 hand-off (19:12; harvest re-check pending ~21:00)
 - **Best OOF + submitted: pool_v11 0.952705** (unchanged; nothing reached the +0.0001 bar → no submission). Still above
   every public CV-backed stack (mathsonchain's mean of two wide stacks .95262, amanatar .952572). LB top 0.95465 has no
   public notebook; the public band (0.9539) is LB-fitted ladders.
