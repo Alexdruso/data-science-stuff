@@ -808,3 +808,17 @@ expectation: solo ≈ parent ± 0.0003, absorbed. Prior 5%.
   LM seeds level, NNs/TabPFN level, "1 in 10 frauds looks ordinary in every column").
 | 11-13 14:40 | harvest 32 (kernels since 11-11 18:40, 17 pulled → `ext/ko32`): dhananjay digit/GLM-boost (8), jamaluddin digit-TE GLM-boost, kava1 catboost v14 ×6, dariushafshar 145-pair stack, goodpjw/alexchilton re-runs | — | 20 new: **−0.000022** → null |
 | 11-13 14:50 | harvest 32 datasets (`ext/ds32lm`, `ext/ds32amq`): goodpjw gpt2 seed 2026 (5-fold OOF .95014, test = fold-0 model), compact LM seed 7 (5-fold .94945, maxcorr .972), daoviet GP+DVAE (.94649, maxcorr .982), amanatar rank1-q17 bundle (16 streams, 7 not in pool) | — | gpt2 s2026 +0.000016, lm7 +0.000024, daoviet −0.000019, bundle (incl. megayak) +0.000052 (megayak alone +0.000039) → all null |
+| 11-13 15:20 | **conditional independence given y** (`src/cond_indep.py`: LGBM predicts each field from the other 23 inside the 11.7k train positives / 11.7k random negatives, 3-fold; R² or log-loss gain vs marginal; null = same with the field permuted) | null-level in both classes: distance, card_age, customer_age, balance, cvv_retry, time_of_day, day_of_week, prior_disputes, card_type, auth_method, device_type, is_new_merchant, used_vpn (13). Dependent: amount .38/.48, hours .19/.16, txn_count .20/.25, velocity .63/.63, merchant_risk .53/.30, merchant_category .68/.38 (pos/neg), channel, is_foreign, ip_mismatch, billing_mismatch, ai_scam (dependent among positives only) | **13 of 24 fields are independent of everything else given y** → the Bayes log-odds is additive (naive-Bayes) in those 13 and interactions can only live among the other 11. No model in the pool is told this |
+
+**PR-23 (11-13 15:25, before any number): impose the conditional-independence structure.** Block B = the 13 null-level
+fields above; R = the other 11. Rationale: the task is positive-limited (Day 9) and every model spends its 9.35k fold
+positives on 24-dim structure, including spurious B×anything interactions that the generator does not have. Arms, fold 1,
+XGB d3 max_bin 2048 lr .05 GPU (`src/aug_pilot.py`), early stop on the fold (same for all arms → paired read):
+**control**; **dup** (each positive +3 exact copies); **aug** (+3 copies with B drawn jointly from a random fold-train
+positive = exact draws from P(x|y=1) if the structure holds); **ic** (XGBoost `interaction_constraints` = [R] + each B
+field alone: B enters additively, R interacts). Read: solo AUC vs control, and `fold_member_eval.py` delta.
+**Bar:** best arm solo ≥ control + 0.0005 → full 5-fold leg + the same structure in the LM (score R with the LM, add
+per-value naive-Bayes LLRs for B) and in EBM (pairs restricted to R); pool pass needs fold_member delta ≥ +0.0001.
+Honest expectation: shallow trees already find B nearly additive (d2 ≈ d3), so the solo gain is small (+0.0001–0.0003)
+and the pool (LM-dominated) absorbs it; the LM version is where the structure could matter (LM fits all 24-field
+dependencies from 9.35k positives). Prior 12%.
