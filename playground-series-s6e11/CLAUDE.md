@@ -894,3 +894,9 @@ pool absorbs (lesson 7: improved legs deliver ~0 to a strong stack). Prior 8%.
 - Untested classes that remain: none cheap. Keep harvesting every few hours (Sameer's "every bank found" re-run was still
   RUNNING at 19:10 → `kaggle kernels output sameershaikh27/s6e11-fraud-wide-pooled-stack-every-bank-found`).
   Finals (11-30): final #1 = best nested-CV pool; the hedge choice is worth ≤ 1e-5 (arithmetic above).
+
+**PR-28 (11-13 19:14, before the number): fresh negative subsample every epoch** (`clm_leg.py --neg_resample`). Arm B
+fits one fixed 25% negative subsample 10 times; this draws a new 25% each epoch (same steps and compute), so the fit
+sees ~94% of the fold's negatives. XGB gained ≤ +0.0006 from 4× negatives (Day 9). Reference: arm B seeds 0/1 mean
+0.94894 (seed noise ≈ 0.0001). **Bar:** solo ≥ 0.94944 (+0.0005) or fold_member ≥ +0.0001. Expectation: +0.0002 solo,
+absorbed. Prior 5%.

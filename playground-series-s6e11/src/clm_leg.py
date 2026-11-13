@@ -144,8 +144,13 @@ def length_batches(lens: np.ndarray, rows: np.ndarray, bs: int, rs: np.random.Ra
 
 
 def fit(model: torch.nn.Module, tb: Table, rows: np.ndarray, y_dev: torch.Tensor, mode: str,
-        epochs: int, lr: float, bs: int, seed: int, ckpt: Path | None = None) -> None:
-    """Fit; with `ckpt` the state is saved after every epoch and a rerun resumes from it."""
+        epochs: int, lr: float, bs: int, seed: int, ckpt: Path | None = None,
+        resample: tuple[np.ndarray, np.ndarray, float] | None = None) -> None:
+    """Fit; with `ckpt` the state is saved after every epoch and a rerun resumes from it.
+
+    `resample=(pos_rows, neg_rows, frac)` draws a fresh `frac` of the negatives every epoch (same step count as a
+    fixed subsample of `rows`), so the fit sees all negatives instead of one subsample ten times.
+    """
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
     scaler = torch.amp.GradScaler()
     per = len(rows) // bs
@@ -164,8 +169,12 @@ def fit(model: torch.nn.Module, tb: Table, rows: np.ndarray, y_dev: torch.Tensor
     for ep in range(start, epochs):
         gen = torch.Generator(device=DEV).manual_seed(seed * 1000 + ep)
         rs = np.random.RandomState((seed * 1000 + ep) % 2**31)
-        bt = torch.as_tensor(length_batches(tb.lens, rows, bs, rs), device=DEV)
-        for s in range(per):
+        ep_rows = rows
+        if resample is not None:
+            pos_r, neg_r, frac = resample
+            ep_rows = np.concatenate([pos_r, neg_r[rs.random(len(neg_r)) < frac]])
+        bt = torch.as_tensor(length_batches(tb.lens, ep_rows, bs, rs), device=DEV)
+        for s in range(min(per, len(bt))):
             for grp in opt.param_groups:
                 grp["lr"] = lr * min(1.0, (step + 1) / 200) * max(0.0, 1 - step / total)
             idx = bt[s]
@@ -247,6 +256,7 @@ def main() -> None:
     ap.add_argument("--unlab_test", type=float, default=0.0, help="same for this fraction of the test rows")
     ap.add_argument("--pad_shuffle", default="", help="PR-26: comma list of fields to add again as row-shuffled copies")
     ap.add_argument("--cols", default="", help="comma list: model only these fields (PR-23: the dependent block R)")
+    ap.add_argument("--neg_resample", action="store_true", help="fresh negative subsample every epoch")
     ap.add_argument("--seed", type=int, default=0, help="offset to every seed (init order, batches, negatives)")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
@@ -318,7 +328,12 @@ def main() -> None:
             del model
             torch.cuda.empty_cache()
             return
-        fit(model, tb, fit_idx, y_dev, a.label, a.epochs, a.lr, a.bs, 1000 + k + a.seed, mdir / f"f{k}_ckpt.pt")
+        rsm = None
+        if a.neg_resample:
+            assert a.pos_frac == 1 and not (a.unlab_val or a.unlab_test > 0)
+            rsm = (tr_idx[y[tr_idx] == 1], tr_idx[y[tr_idx] == 0], a.neg_frac)
+        fit(model, tb, fit_idx, y_dev, a.label, a.epochs, a.lr, a.bs, 1000 + k + a.seed, mdir / f"f{k}_ckpt.pt",
+            resample=rsm)
         torch.save(model.state_dict(), mdir / f"f{k}_model.pt")
         (mdir / f"f{k}_ckpt.pt").unlink(missing_ok=True)
         y_dev[:ntr] = torch.as_tensor(y, device=DEV)
