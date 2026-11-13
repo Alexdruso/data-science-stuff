@@ -853,3 +853,4 @@ independent of everything incl. the row's own copies) → 29 fields. If the LM's
 positions/compute or spurious-context evidence, this arm beats arm B; if it is something specific to the real columns, it
 loses. **Bar:** solo ≥ arm B + 0.0005 (0.94948) or fold_member ≥ +0.0001 → a "wide" LM axis worth a 5-fold leg.
 Expectation: ±0.0003 (most likely slightly worse: more noise LLR terms). Prior 5%.
+| 11-13 16:54 | harvest 34: yashteotia "Beginner → Expert" own members (9: logreg, lgb31/4, lgb4 TE/digits/bag, glm/glmboost bags, blend; `ext/ko34_conv`), found via mathsonchain's write-up (their best = mean of Yash's and goodpjw's wide stacks, CV .95262 < pool_v11) | best solo .95110 | **+0.000016** → null |
