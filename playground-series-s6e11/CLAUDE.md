@@ -842,3 +842,4 @@ recipe, fold 1, K=4) on 19 fields: drop distance, card_age, time_of_day, day_of_
 independent of every other field). Paired reference arm B 0.94898. Question: do zero-signal fields only add LLR noise
 (their LM terms have sd .01-.16), or does the LM use them as context (PR-24: dropping all 13 B fields from the LM cost
 0.0011)? **Bar:** solo ≥ arm B + 0.0005 or fold_member delta ≥ +0.0001. Expectation: ±0.0002. Prior 5%.
+| 11-13 16:15 | harvest 33 (kernels since 14:30): denpugovkin scale-aware digit GLM (`ext/ko33`, parquet → `ext/ko33_conv`; fold 5 NaN in the published checkpoint → fold-level read only), giannhs / mathsonchain = submissions only | dgglm parent f1 0.94983, scale_glm 0.94926 | fold_member deltas **+0.000005 / −0.000006**, joint −0.000052 → null |
