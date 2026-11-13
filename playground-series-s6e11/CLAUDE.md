@@ -798,3 +798,13 @@ expectation: solo ≈ parent ± 0.0003, absorbed. Prior 5%.
   `src/fold_member_eval.py`, `src/replica_any.py`, `src/recon_leg.py`, `kaggle_lm_build.py --src=`.
 - ⚠️ `pkill -f <pattern>` from a Bash tool call can kill the tool's own shell (exit 144) when the pattern also matches
   the command line; kill by PID from `pgrep -f "[x]yz"` instead. Wait loops must match the script's real final line.
+
+## Day 10 (2026-11-13)
+- Session 14:30 → 22:00. LB top **0.95465** (Smart Manoj, no public notebook) / 0.95447 (Dharun MK); best public notebook
+  0.95388 (areebbb "Bold, Then Bolder" = goodpjw-style ladder). goodpjw's "LM Ladder v4" now fits a *public-LB model*
+  on 44 of their own scored files (ridge on rank differences, LOO error 1.4 pts) and picks mixes that maximise CV +
+  forecast public → explicit public-split fitting; their own replay puts the 0.95370 file at CV 0.95204 (vs +72 pts on
+  the board). Nothing in the public top is a new feature family. markbarney post-mortem: same picture (orig rows hurt,
+  LM seeds level, NNs/TabPFN level, "1 in 10 frauds looks ordinary in every column").
+| 11-13 14:40 | harvest 32 (kernels since 11-11 18:40, 17 pulled → `ext/ko32`): dhananjay digit/GLM-boost (8), jamaluddin digit-TE GLM-boost, kava1 catboost v14 ×6, dariushafshar 145-pair stack, goodpjw/alexchilton re-runs | — | 20 new: **−0.000022** → null |
+| 11-13 14:50 | harvest 32 datasets (`ext/ds32lm`, `ext/ds32amq`): goodpjw gpt2 seed 2026 (5-fold OOF .95014, test = fold-0 model), compact LM seed 7 (5-fold .94945, maxcorr .972), daoviet GP+DVAE (.94649, maxcorr .982), amanatar rank1-q17 bundle (16 streams, 7 not in pool) | — | gpt2 s2026 +0.000016, lm7 +0.000024, daoviet −0.000019, bundle (incl. megayak) +0.000052 (megayak alone +0.000039) → all null |
