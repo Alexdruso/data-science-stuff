@@ -245,7 +245,9 @@ def main() -> None:
                     help="label any only: add ALL of the fold's val rows to the fit without a label field "
                          "(label-free density over the rows that get scored; all of them, so they are alike)")
     ap.add_argument("--unlab_test", type=float, default=0.0, help="same for this fraction of the test rows")
+    ap.add_argument("--pad_shuffle", default="", help="PR-26: comma list of fields to add again as row-shuffled copies")
     ap.add_argument("--cols", default="", help="comma list: model only these fields (PR-23: the dependent block R)")
+    ap.add_argument("--seed", type=int, default=0, help="offset to every seed (init order, batches, negatives)")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     reads = READS if a.label == "any" else (a.label,)
@@ -263,6 +265,10 @@ def main() -> None:
     assert (ref["id"].to_numpy() == tr["id"].to_numpy()).all()
     y = ref[TARGET].to_numpy().astype(int)
     folds = fold_assignment(y)
+    if a.pad_shuffle:  # fresh independent draws of each field, shuffled within each frame (fixed seeds)
+        sh = a.pad_shuffle.split(",")
+        tr, te, og = [f.with_columns([pl.col(c).shuffle(seed=7 + i * 31 + j).alias(f"{c}_x") for j, c in enumerate(sh)])
+                      for i, f in enumerate((tr, te, og))]
     cols = [c for c in tr.columns if c not in ("id", TARGET)]
     if a.cols:
         keep_cols = a.cols.split(",")
@@ -279,7 +285,7 @@ def main() -> None:
     for k in a.folds:
         if all((outs[r] / f"f{k}_val.npy").exists() for r in reads):
             continue
-        rng = np.random.default_rng(1000 + k)
+        rng = np.random.default_rng(1000 + k + a.seed)
         tr_idx, va_idx = np.where(folds != k)[0], np.where(folds == k)[0]
         keep = (y[tr_idx] == 1) | (rng.random(len(tr_idx)) < a.neg_frac)
         if a.pos_frac < 1:  # separate stream, so the negative subsample is the same at every pos_frac
@@ -296,7 +302,7 @@ def main() -> None:
             print(f"  + {len(unl)} unlabeled rows (val + test)", flush=True)
         # the fit sees neg_frac of the negatives: every read's label head is off by log(neg_frac)
         prior_fix = np.log(a.neg_frac / a.pos_frac)
-        torch.manual_seed(1000 + k)
+        torch.manual_seed(1000 + k + a.seed)
         model = build_model(a.model, tb)
         print(f"fold {k}:", flush=True)
         if a.bench:
@@ -312,7 +318,7 @@ def main() -> None:
             del model
             torch.cuda.empty_cache()
             return
-        fit(model, tb, fit_idx, y_dev, a.label, a.epochs, a.lr, a.bs, 1000 + k, mdir / f"f{k}_ckpt.pt")
+        fit(model, tb, fit_idx, y_dev, a.label, a.epochs, a.lr, a.bs, 1000 + k + a.seed, mdir / f"f{k}_ckpt.pt")
         torch.save(model.state_dict(), mdir / f"f{k}_model.pt")
         (mdir / f"f{k}_ckpt.pt").unlink(missing_ok=True)
         y_dev[:ntr] = torch.as_tensor(y, device=DEV)

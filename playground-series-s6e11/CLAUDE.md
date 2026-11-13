@@ -858,3 +858,6 @@ Expectation: ±0.0003 (most likely slightly worse: more noise LLR terms). Prior 
   B adds E[max(0, B − A)] on the private 80%. Best public CV stack (mean −0.00013 vs pool_v11, private-size sd ≈ 0.00012):
   +0.000008; a public ladder file (≈ −0.0005, corr .993, sd ≈ 0.00016): ≈ 0; a near-copy of pool_v11 (sd 3e-5):
   +0.000008. The hedge choice is worth ≤ 1e-5 either way; final #1 by nested CV is what matters.
+| 11-13 17:58 | **PR-26 LM + 5 row-shuffled copies of the zero-signal fields** (29 fields, 385 rows/s) | first **0.94748** vs arm B 0.94898 (−0.0015); fold_member **−0.000075** | **FAIL**. Fresh independent fields cost the LM 0.0015 (their LLR terms are pure noise), while removing the *real* zero-signal fields costs 0.0005 (PR-25) → the real fields are not noise to the LM: they carry label signal in the token/string domain (the ep10 LM's distance term AUC .534 vs 1-D numeric .499), invisible to value-level tests. That signal is already in the pool (LMs, digit-TE members). Structure axis (PR-23–26) closed |
+- Instrument calibration queued (18:00): arm-B recipe with `--seed 1` (`clm_leg.py --seed`, offsets init, batch order and the
+  negative subsample) → seed noise of a fold-1 LM solo AUC, to size today's −0.0005/−0.0011/−0.0015 deltas.
