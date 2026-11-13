@@ -34,9 +34,28 @@ def col(df: pl.DataFrame, c: str, cats: dict[str, list[str]]) -> np.ndarray:
     return df[c].cast(pl.Float64).to_numpy()
 
 
+def exact_shrink(v_tr: np.ndarray, y_tr: np.ndarray, q_tr: np.ndarray, v_out: np.ndarray, q_out: np.ndarray,
+                 m: float) -> np.ndarray:
+    """Per-exact-value rate shrunk toward the 1-D smooth q: (n1 + m*q) / (n + m), returned as a logit."""
+    d = pl.DataFrame({"v": v_tr, "y": y_tr, "q": q_tr}).group_by("v").agg(
+        pl.col("y").sum().alias("n1"), pl.len().alias("n"), pl.col("q").mean().alias("qm"))
+    o = pl.DataFrame({"v": v_out, "q": q_out}).join(d, on="v", how="left").with_columns(
+        pl.col("n1").fill_null(0), pl.col("n").fill_null(0), pl.col("qm").fill_null(pl.col("q")))
+    # shrink toward the smooth evaluated at this row; the n1/n counts carry the value-level evidence
+    r = (o["n1"].to_numpy() + m * o["q"].to_numpy()) / (o["n"].to_numpy() + m)
+    r = np.clip(r, 1e-6, 1 - 1e-6)
+    return np.log(r / (1 - r))
+
+
 def main() -> None:
+    m_exact = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
+    global OUT
+    if m_exact > 0:
+        OUT = OUT.parent / f"_nbBx{int(m_exact)}"
     tr = build_features(pl.read_csv(DATA / "train.csv"))
     te = build_features(pl.read_csv(DATA / "test.csv"))
+    tr_s = pl.read_csv(DATA / "train.csv", infer_schema=False).with_columns(pl.col("id").cast(pl.Int64)).sort("id")
+    te_s = pl.read_csv(DATA / "test.csv", infer_schema=False).with_columns(pl.col("id").cast(pl.Int64)).sort("id")
     y = tr[TARGET].to_numpy()
     folds = fold_assignment(y)
     cats = {c: sorted(tr[c].unique().to_list()) for c in CAT_COLS}
@@ -53,8 +72,23 @@ def main() -> None:
                                    max_bin=1023, verbose=-1, n_jobs=4)
             m.fit(x[a], y[a], eval_set=[(x[b], y[b])], callbacks=[lgb.early_stopping(200, verbose=False)],
                   categorical_feature=[0] if c in CAT_COLS else "auto")
-            tv[:, j] = m.predict(x[vai], raw_score=True) - prior
-            tt[:, j] = m.predict(xt, raw_score=True) - prior
+            if m_exact > 0:  # value strings as written in the csv; the smooth evaluated out-of-fold on fold-train
+                sig = lambda z: 1 / (1 + np.exp(-z))  # noqa: E731
+                q_tri = np.zeros(len(tri))
+                for h in range(2):  # 2-way cross-fit so the smooth at fold-train rows is honest too
+                    msk = (np.arange(len(tri)) % 2) == h
+                    mh = lgb.LGBMClassifier(n_estimators=max(m.best_iteration_, 1), num_leaves=8, learning_rate=0.02,
+                                            min_child_samples=200, max_bin=1023, verbose=-1, n_jobs=4)
+                    mh.fit(x[tri[~msk]], y[tri[~msk]], categorical_feature=[0] if c in CAT_COLS else "auto")
+                    q_tri[msk] = mh.predict_proba(x[tri[msk]])[:, 1]
+                vs, vts = tr_s[c].to_numpy(), te_s[c].to_numpy()
+                tv[:, j] = exact_shrink(vs[tri], y[tri], q_tri, vs[vai], sig(m.predict(x[vai], raw_score=True)),
+                                        m_exact) - prior
+                tt[:, j] = exact_shrink(vs[tri], y[tri], q_tri, vts, sig(m.predict(xt, raw_score=True)),
+                                        m_exact) - prior
+            else:
+                tv[:, j] = m.predict(x[vai], raw_score=True) - prior
+                tt[:, j] = m.predict(xt, raw_score=True) - prior
         np.save(OUT / f"terms_f{k}.npy", tv)
         np.save(OUT / f"f{k}_val.npy", tv.sum(1))
         np.save(OUT / f"f{k}_test.npy", tt.sum(1))

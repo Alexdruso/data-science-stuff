@@ -49,6 +49,11 @@ def digit_keys(path: Path) -> "pd.DataFrame":
     return out
 
 
+R_BLOCK = ["amount_usd", "hours_since_last_txn", "txn_count_last_24h", "velocity_score", "merchant_risk_score",
+           "merchant_category", "channel", "is_foreign_transaction", "ip_country_mismatch",
+           "billing_shipping_mismatch", "is_ai_generated_scam_attempt"]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--folds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
@@ -61,6 +66,8 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=0.015)
     ap.add_argument("--leaves", type=int, default=2)
     ap.add_argument("--smooth", type=int, default=75)
+    ap.add_argument("--rpairs", action="store_true",
+                    help="PR-23: pairs only inside the dependent block R (B fields additive)")
     ap.add_argument("--tag", default="")
     ap.add_argument("--digits", action="store_true", help="add raw-string digit keys of the floats")
     a = ap.parse_args()
@@ -80,7 +87,11 @@ def main() -> None:
             continue
         t0 = time.time()
         tr, va = folds != k, folds == k
-        m = ExplainableBoostingClassifier(interactions=a.inter, outer_bags=a.bags, n_jobs=a.jobs,
+        inter = a.inter
+        if a.rpairs:
+            rr = [c for c in R_BLOCK if c in feats]
+            inter = [(rr[i], rr[j]) for i in range(len(rr)) for j in range(i + 1, len(rr))]
+        m = ExplainableBoostingClassifier(interactions=inter, outer_bags=a.bags, n_jobs=a.jobs,
                                           random_state=a.seed + k, max_bins=a.mb,
                                           max_interaction_bins=a.mib, learning_rate=a.lr,
                                           max_leaves=a.leaves, smoothing_rounds=a.smooth)
