@@ -873,3 +873,4 @@ Arms: **A** all features; **B** A without the raw values of the 5 zero-signal fi
 megayak shallow tree fold 1. **Bar:** best arm − A ≥ +0.0004 solo (the raw-XGB effect carries over) **and**
 fold_member delta ≥ +0.0001. Honest expectation: TE columns already absorb most noise-field overfitting, gain +0.0002,
 pool absorbs (lesson 7: improved legs deliver ~0 to a strong stack). Prior 8%.
+| 11-13 18:11 | **PR-27 digit/per-value TE shallow trees ± structure** (`src/dte_pilot.py`, fold 1, 72 fold-safe TE columns, XGB d3 CPU) | A all **0.94948**; B without raw zero-signal fields 0.94947; C + interaction groups 0.94944 (megayak shallow tree fold 1: 0.95038) | **FAIL**: once the TE columns exist the structure adds nothing (the raw-XGB +0.0005 was noise-field overfitting that TE already removes). Structure axis fully closed for trees, EBM and LMs |
