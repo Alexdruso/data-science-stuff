@@ -856,5 +856,5 @@ Expectation: ±0.0003 (most likely slightly worse: more noise LLR terms). Prior 
 | 11-13 16:54 | harvest 34: yashteotia "Beginner → Expert" own members (9: logreg, lgb31/4, lgb4 TE/digits/bag, glm/glmboost bags, blend; `ext/ko34_conv`), found via mathsonchain's write-up (their best = mean of Yash's and goodpjw's wide stacks, CV .95262 < pool_v11) | best solo .95110 | **+0.000016** → null |
 - Finals arithmetic (for 11-30, from Day 9's measured sampling noise): Kaggle scores the better of two finals, so a hedge
   B adds E[max(0, B − A)] on the private 80%. Best public CV stack (mean −0.00013 vs pool_v11, private-size sd ≈ 0.00012):
-  +0.000010; a public ladder file (≈ −0.0005, corr .993, sd ≈ 0.00016): ≈ +0.0000006; a near-copy of pool_v11 (sd 3e-5):
+  +0.000008; a public ladder file (≈ −0.0005, corr .993, sd ≈ 0.00016): ≈ 0; a near-copy of pool_v11 (sd 3e-5):
   +0.000008. The hedge choice is worth ≤ 1e-5 either way; final #1 by nested CV is what matters.
