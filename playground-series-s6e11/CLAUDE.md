@@ -875,3 +875,22 @@ fold_member delta ≥ +0.0001. Honest expectation: TE columns already absorb mos
 pool absorbs (lesson 7: improved legs deliver ~0 to a strong stack). Prior 8%.
 | 11-13 18:11 | **PR-27 digit/per-value TE shallow trees ± structure** (`src/dte_pilot.py`, fold 1, 72 fold-safe TE columns, XGB d3 CPU) | A all **0.94948**; B without raw zero-signal fields 0.94947; C + interaction groups 0.94944 (megayak shallow tree fold 1: 0.95038) | **FAIL**: once the TE columns exist the structure adds nothing (the raw-XGB +0.0005 was noise-field overfitting that TE already removes). Structure axis fully closed for trees, EBM and LMs |
 | 11-13 19:08 | **instrument calibration**: arm-B recipe (compact label-first distilgpt2 ep10, fold 1) with `--seed 1` | seed 0 **0.94898**, seed 1 **0.94890** (corr .987); 2-seed mean **0.94948** | fold-1 LM seed noise ≈ 0.0001 → PR-24/25/26 deltas (−0.0011/−0.0005/−0.0015) are real. 2-seed mean +0.0005 solo but fold_member −0.000003 (single −0.000017) → seed averaging absorbed, as PR-15 |
+
+### 11-13 hand-off (19:15; harvest re-check pending ~21:00)
+- **Best OOF + submitted: pool_v11 0.952705** (unchanged; nothing reached the +0.0001 bar → no submission). Still above
+  every public CV-backed stack (mathsonchain's mean of two wide stacks .95262, amanatar .952572). LB top 0.95465 has no
+  public notebook; the public band (0.9539) is LB-fitted ladders.
+- New measured facts: (1) **13 of 24 fields are independent of all other fields given y** (value and distribution
+  level); 5 of them (distance, card_age, time_of_day, day_of_week, device_type) have no value-level label signal, and
+  their only signal is in their digits (distance decimal part TE .523). (2) Trees on raw features gain +0.0005 solo from
+  dropping those fields or constraining B additive (2 seeds), but nothing once digit/per-value TE columns exist, and the
+  pool absorbs both. (3) The joint LM *needs* the B fields: LM-R + naive-Bayes −0.0011, without the 5 fields −0.0005,
+  with 5 extra shuffled fields −0.0015 (seed noise 0.0001). (4) LM 2-seed mean +0.0005 solo, pool 0. (5) Public LM test
+  files use 4 orders vs 10 on OOF (−0.00015 solo on test).
+- Closed today: harvests 32-34 (≈45 new public members incl. 2 new LM seeds, GP+DVAE, digit GLM, Yash's 9), PR-23
+  (augmentation / interaction constraints / R-pair EBM), PR-24 (structural LM), PR-25, PR-26, PR-27 (structure on TE trees).
+- Tooling: `src/cond_indep.py`, `src/aug_pilot.py` (arms control/dup/aug/ic, `--drop`), `src/nb_block.py`,
+  `src/dte_pilot.py` (72 fold-safe TE columns), `clm_leg.py --cols/--pad_shuffle/--seed`, `ebm_leg.py --rpairs`.
+- Untested classes that remain: none cheap. Keep harvesting every few hours (Sameer's "every bank found" re-run was still
+  RUNNING at 19:10 → `kaggle kernels output sameershaikh27/s6e11-fraud-wide-pooled-stack-every-bank-found`).
+  Finals (11-30): final #1 = best nested-CV pool; the hedge choice is worth ≤ 1e-5 (arithmetic above).
