@@ -997,3 +997,4 @@ with `sim_ceiling.py --model_pt results/_clm_orig_e30_first/f1_model.pt`, train 
 If the gap there is ≤ 0.001, the real pool is at its ceiling; if it stays ~0.003-0.005, the shared-error picture holds for a
 real-generator-like world.
 | 11-16 21:25 | **pool_v13b submitted** (user asked; best OOF 0.952713). Finals candidates on the board: pool_v13b (#1 by CV), pool_v11 (0.952705) |
+| 11-16 21:37 | **SIM-4 step 1**: compact label-first replica on the 20k orig rows only (30 ep) | real fold-1 AUC **0.90445** (GReaT replicas .920-.928) | usable as a "339-positive" generator. Step 2 started 21:40: 700k rows → `data/sim4`, Bayes → `results/sim4_bayes.npy` (`logs/sim4_gen.log`, ~55 min; then drop malformed rows as for SIM-1 and run `S6E11_DATA=sim4` students: `clm_leg.py --tag _sim4_first_ep10`, `dte_pilot.py --arms A`, `sim_students.py 1`) |
