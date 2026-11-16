@@ -927,3 +927,4 @@ halving for the LM) and the original positives are the rows the generator's P(x|
 XGB (−0.00014, Day 1) and orig-only replicas cap at .925 (the generator's samples differ from its training rows); orig
 pre-fit of the LM was noise (Day 2). **Bar:** solo ≥ 0.94944 (arm B seeds mean + 0.0005) or fold_member ≥ +0.0001.
 Expectation: −0.0003…+0.0002. Prior 4%.
+| 11-16 10:47 | **PR-30 original rows in the LM fit** (+6,372 orig rows: 25% of orig negatives, 339 positives ×4) | first **0.94584** vs arm B 0.94898 (−0.0031) | fold_member −0.000037, rho(mega) .967 → **FAIL**. The original rows are a different distribution from the generator's samples (as for trees, −0.00014, but 20× worse for the LM): mixing them in corrupts P(x|y=1). Orig data closed for every model family here |
