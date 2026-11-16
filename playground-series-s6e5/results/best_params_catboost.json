@@ -1,9 +1,0 @@
-{
-  "fourier_L": 6,
-  "depth": 8,
-  "learning_rate": 0.07257749117218273,
-  "l2_leaf_reg": 25.12155975366238,
-  "bagging_temperature": 0.20368572136167812,
-  "random_strength": 8.958494516457762,
-  "min_data_in_leaf": 51
-}
