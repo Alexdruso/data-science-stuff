@@ -988,3 +988,11 @@ specific and worth a re-run with test rows. Prior 15%.
   (3) keep harvesting. Finals (11-30): final #1 = best nested-CV pool (v13b/v11); hedge worth ≤ 1e-5.
 | 11-16 20:55 | SIM-3 other reads (sim, label-any + unlabeled) | last .94550, any .94839 | no read gains; closed |
 | 11-16 21:10 | harvest 42: shivam GLM digit-TE LGB3 .95014 / XGB .95049 (`ext/ko42_conv`); amanatar sovereign vault 11-16 (`ext/ds42_conv`: P1-P6 incl. deep neural GAM .95150, cv_fortress stack .95256) | — | ko42 −0.000004; vault + megayak +0.000029 (megayak alone +0.000039) → null. Session end 21:15 |
+
+**SIM-4 (11-16 21:10, instrument, registered before any number): a replica-generated world.** SIM-1's generator was fit
+on 9.35k synthetic positives; the real generator learned P(x|1) from the 339 original positives, i.e. a lower-complexity
+LLR. Step 1 (tonight): compact label-first replica fit on the 20k original rows only (`clm_leg.py --orig_only --epochs 30`,
+fold-1 real read = its fidelity, expected ~.92 like the GReaT replicas). Step 2 (next session): sample 700k rows from it
+with `sim_ceiling.py --model_pt results/_clm_orig_e30_first/f1_model.pt`, train the same students, read Bayes − students.
+If the gap there is ≤ 0.001, the real pool is at its ceiling; if it stays ~0.003-0.005, the shared-error picture holds for a
+real-generator-like world.

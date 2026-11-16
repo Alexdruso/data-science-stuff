@@ -263,6 +263,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0, help="offset to every seed (init order, batches, negatives)")
     ap.add_argument("--orig_pos_rep", type=int, default=0,
                     help="PR-30: add the 20k original rows (labels from orig), positives repeated this many times")
+    ap.add_argument("--orig_only", action="store_true",
+                    help="SIM-4: fit on the 20k original rows only (all of them, orig labels) = a generator replica")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     reads = READS if a.label == "any" else (a.label,)
@@ -323,6 +325,12 @@ def main() -> None:
             fit_idx = np.concatenate([fit_idx, o_keep, *[og_idx[oy == 1]] * (a.orig_pos_rep - 1)])
             print(f"  + {len(fit_idx) - keep.sum()} original rows ({int(oy.sum())} positives x{a.orig_pos_rep})",
                   flush=True)
+        if a.orig_only:
+            oy = og[TARGET].cast(pl.Int64).to_numpy()
+            fit_idx = np.arange(ntr + nte, ntr + nte + len(og))
+            y_dev[torch.as_tensor(fit_idx, device=DEV)] = torch.as_tensor(oy, device=DEV)
+            keep = np.zeros(0, bool)
+            print(f"  orig-only fit: {len(fit_idx)} rows, {int(oy.sum())} positives", flush=True)
         # the fit sees neg_frac of the negatives: every read's label head is off by log(neg_frac)
         prior_fix = np.log(a.neg_frac / a.pos_frac)
         torch.manual_seed(1000 + k + a.seed)
