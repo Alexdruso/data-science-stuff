@@ -258,6 +258,8 @@ def main() -> None:
     ap.add_argument("--cols", default="", help="comma list: model only these fields (PR-23: the dependent block R)")
     ap.add_argument("--neg_resample", action="store_true", help="fresh negative subsample every epoch")
     ap.add_argument("--seed", type=int, default=0, help="offset to every seed (init order, batches, negatives)")
+    ap.add_argument("--orig_pos_rep", type=int, default=0,
+                    help="PR-30: add the 20k original rows (labels from orig), positives repeated this many times")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     reads = READS if a.label == "any" else (a.label,)
@@ -310,6 +312,14 @@ def main() -> None:
             y_dev[torch.as_tensor(unl, device=DEV)] = -1
             fit_idx = np.concatenate([fit_idx, unl])
             print(f"  + {len(unl)} unlabeled rows (val + test)", flush=True)
+        if a.orig_pos_rep:
+            oy = og[TARGET].cast(pl.Int64).to_numpy()
+            og_idx = np.arange(ntr + nte, ntr + nte + len(og))
+            y_dev[torch.as_tensor(og_idx, device=DEV)] = torch.as_tensor(oy, device=DEV)
+            o_keep = og_idx[(oy == 1) | (rng.random(len(og_idx)) < a.neg_frac)]
+            fit_idx = np.concatenate([fit_idx, o_keep, *[og_idx[oy == 1]] * (a.orig_pos_rep - 1)])
+            print(f"  + {len(fit_idx) - keep.sum()} original rows ({int(oy.sum())} positives x{a.orig_pos_rep})",
+                  flush=True)
         # the fit sees neg_frac of the negatives: every read's label head is off by log(neg_frac)
         prior_fix = np.log(a.neg_frac / a.pos_frac)
         torch.manual_seed(1000 + k + a.seed)

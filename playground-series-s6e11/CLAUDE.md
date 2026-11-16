@@ -919,3 +919,11 @@ folds 4-5). Our best own fold-1 LM (0.94898, +0.0005 solo over `_lm_distilgpt2_e
 | 11-16 09:24 | **PR-28 fresh negative subsample every epoch** (resumed after the reboot from the epoch-2 checkpoint) | first **0.94860** vs arm B seeds 0.94898/0.94890 | fold_member **−0.000041** (arm B −0.000017) → **FAIL**. Seeing ~94% of the negatives instead of one fixed 25% does not help the LM (consistent with PR-15 / the all-negatives PR: the LM is positive-limited, not negative-limited) |
 | 11-16 09:10 | harvest 37 datasets (alexchilton oof-predictions 11-15 update, goodpjw gpt2 s2026 with a **5-fold test file**) | — | 1 new member +0.000010 → null. gpt2s2026 (pool_v13 weight .182) previously had a fold-0-only test file; replaced `ext/ds32lm/gpt2s2026/test.npy` by the 5-fold mean (Spearman .9977 to the old; old kept in `ext/ds32lm_old/`) → better test side for any pool that holds it |
 | 11-16 09:34 | **pool_v13b** = pool_v13 sources with gpt2s2026's 5-fold test file | OOF **0.952713** (= v13; +0.000008 vs v11) | test Spearman v13b/v13 .99996, v13b/v11 .99965. Finals candidate #1 (same OOF tier as v11, better test side for its 3rd-largest member); not submitted (< +0.0001 bar) |
+
+**PR-30 (11-16 09:50, before the number): original rows inside the LM fit** (`clm_leg.py --orig_pos_rep 4`): arm-B recipe
+(compact label-first distilgpt2 ep10, fold 1, K=4) + the 20k original rows with their own labels (negatives at the same
+25%, the 339 positives ×4 ≈ +1.4k positive rows, +15% positives). Rationale: the task is positive-limited (−0.0013 per
+halving for the LM) and the original positives are the rows the generator's P(x|y=1) was fit on. Against: orig rows hurt
+XGB (−0.00014, Day 1) and orig-only replicas cap at .925 (the generator's samples differ from its training rows); orig
+pre-fit of the LM was noise (Day 2). **Bar:** solo ≥ 0.94944 (arm B seeds mean + 0.0005) or fold_member ≥ +0.0001.
+Expectation: −0.0003…+0.0002. Prior 4%.
