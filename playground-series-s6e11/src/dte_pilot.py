@@ -12,6 +12,7 @@ Writes results/_dte_<arm>/f<k>_val.npy (val rows in np.flatnonzero(folds == k) o
 """
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -28,7 +29,7 @@ from features import CAT_COLS, RAW_COLS, TARGET, build_features
 from data_science_stuff.kaggle.cv import fold_assignment
 from data_science_stuff.kaggle.encoding import add_fold_safe_target_encoding
 
-DATA = Path(__file__).parent.parent / "data"
+DATA = Path(__file__).parent.parent / "data" / os.environ.get("S6E11_DATA", "")
 RES = Path(__file__).parent.parent / "results"
 ZERO = ["distance_from_home_km", "card_age_months", "time_of_day_hour", "day_of_week", "device_type"]
 
@@ -91,7 +92,7 @@ def main() -> None:
         dva = xgb.DMatrix(full_va[cols], y[va], enable_categorical=True)
         b = xgb.train(p, dtr, 4000, evals=[(dva, "va")], early_stopping_rounds=300, verbose_eval=False)
         pred = b.predict(dva, iteration_range=(0, b.best_iteration + 1))
-        out = RES / f"_dte_{arm}{'_s' + str(a.seed) if a.seed else ''}"
+        out = RES / f"_dte{os.environ.get('S6E11_DATA', '')}_{arm}{'_s' + str(a.seed) if a.seed else ''}"
         out.mkdir(exist_ok=True)
         np.save(out / f"f{a.fold}_val.npy", pred)
         print(f"fold {a.fold} arm {arm} auc {roc_auc_score(y[va], pred):.5f} iters {b.best_iteration}", flush=True)

@@ -17,6 +17,7 @@ Outputs: results/_clm<tag>_{first,last,any}/f{k}_{val,test}.npy (log-odds), f{k}
 """
 
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -35,6 +36,8 @@ from data_science_stuff.kaggle.cv import fold_assignment
 from data_science_stuff.kaggle.io import competition_dirs
 
 DATA_DIR, RESULTS_DIR, SUBMISSIONS_DIR = competition_dirs(__file__)
+if os.environ.get("S6E11_DATA"):  # ceiling simulation (src/sim_ceiling.py)
+    DATA_DIR = DATA_DIR / os.environ["S6E11_DATA"]
 DEV = "cuda"
 READS = ("first", "last", "any")
 

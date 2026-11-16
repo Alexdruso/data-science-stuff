@@ -930,3 +930,20 @@ Expectation: −0.0003…+0.0002. Prior 4%.
 | 11-16 10:47 | **PR-30 original rows in the LM fit** (+6,372 orig rows: 25% of orig negatives, 339 positives ×4) | first **0.94584** vs arm B 0.94898 (−0.0031) | fold_member −0.000037, rho(mega) .967 → **FAIL**. The original rows are a different distribution from the generator's samples (as for trees, −0.00014, but 20× worse for the LM): mixing them in corrupts P(x|y=1). Orig data closed for every model family here |
 | 11-16 12:10 | harvest 38 (kernels since 08:00: kiza TabM .94629 (maxcorr .975, first TabM), shivam GLM-boost .94708 / LGB-FE .94567 (submission → `ext/ko38_conv`), alexchilton re-run; datasets: alexchilton oof-predictions 09:40 update → `ext/ds38/aco`) | — | 5 new: **−0.000006** → null. LB top unchanged (0.95931 / 0.95725 / 0.95568) |
 | 11-16 14:40 | harvest 39 (kernels since 12:00: shivam xgb-GLM-boost .94739 → `ext/ko39_conv`; dual-GLM blend, bhuvannr/asteriospanoras/malyshev = LB-steered blends/pinned public files, no OOF) | — | **−0.000006** → null |
+
+### 11-16 afternoon — exploration reset (user: "no progress for days = too much exploitation")
+- Checked the "LB top is probing" assumption instead of inheriting it (lesson 11): full public LB download → Smart Manoj
+  0.95931 = **150 submissions**, 강북구집돌이 0.95568 = 142, Dharun 0.95725 = 54 (ours 14). On ~60k public rows (~1k
+  positives) lifting one hidden positive from the median to the top is worth ~0.0005 AUC, so 10-20 probed positives = +0.005
+  → consistent with row-group probing; nothing transfers to private.
+| 11-16 15:00 | test-side leak/structure checks (`scratch leak_checks.py`) | test ids = contiguous block 699960-999943 after train; label autocorr in combined id order lag 1-3 ±0.0009; test pool-score lag-1 autocorr −0.0035; Hamming ≤ 2 duplicates (rows sharing ≥ 22 of 24 fields) over all 276 column pairs, train+test: **0** | no leak, no ordering, no near-duplicate structure → the LB jumps are probing |
+
+**SIM-1 (11-16 15:10, instrument, before any number): how far is the pool from the Bayes ceiling?** All levers since Day 4 were
+judged against each other; none against the ceiling, so "flat" never said whether headroom exists. `src/sim_ceiling.py`
+samples a 700k-row synthetic competition (prior 1.67%) from a *known* generator = our compact label-first LM (fold-1 seed-1
+model, real-data f1 0.94890), label first, fields in a fixed order, T=1 → exact Bayes log-odds per row. Students on the same
+5-fold split (`S6E11_DATA=sim`): (a) the compact LM recipe itself (arm B: 9.35k positives, ep10), (b) XGB d3 raw, (c) digit-TE
+trees (`dte_pilot.py`). Read on fold 1: Bayes AUC − student AUC (paired, same rows). Interpretation: gap ≤ 0.0005 for the
+best student → the real pool (0.9527) is plausibly at its ceiling and the private LB is decided by noise; gap ≥ 0.002 →
+real headroom, located in whichever student closes least (estimation from few positives vs model class). Caveat: the
+student LM is well-specified for this generator (favourable), and the real generator is not our LM.
