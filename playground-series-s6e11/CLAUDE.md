@@ -966,3 +966,4 @@ Reference: sim label-first students .94827/.94853 (seed sd ~.0002; real PR-18: l
 Unlabeled rows are the only extra *information* available; if they do not help where the generator is exactly an LM of
 this kind, semi-supervision is closed for good; if they help (≥ +0.0005 first read), PR-19's real-data failure was
 specific and worth a re-run with test rows. Prior 15%.
+| 11-16 19:50 | harvest 41: dariushafshar GPU members (`ext/ds41/gpu`: digit-token transformer .94419 **maxcorr .909** = most decorrelated member seen, scratch target-first digit LM .94549, CatBoost exact-value cats .94659); kernels since 16:20 = no new OOF (sameershaikh csv stacks, parth catboost, ladders) | — | + megayak **+0.000004** vs megayak alone +0.000039 → null. Even a .909-correlated member adds nothing: consistent with SIM-2 (the pool's remaining error is shared by every estimator trained on these positives) |
