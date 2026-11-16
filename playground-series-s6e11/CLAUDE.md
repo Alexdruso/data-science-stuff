@@ -986,3 +986,5 @@ specific and worth a re-run with test rows. Prior 15%.
   student gap there (tells whether the real gap is smaller than SIM-1's); (2) replica-initialised LM as a full 5-fold leg
   (PR-1 arm 5 was +0.00055 solo from the prior; fold-1 pool read −0.00008 was 1 run) priced in the full pool;
   (3) keep harvesting. Finals (11-30): final #1 = best nested-CV pool (v13b/v11); hedge worth ≤ 1e-5.
+| 11-16 20:55 | SIM-3 other reads (sim, label-any + unlabeled) | last .94550, any .94839 | no read gains; closed |
+| 11-16 21:10 | harvest 42: shivam GLM digit-TE LGB3 .95014 / XGB .95049 (`ext/ko42_conv`); amanatar sovereign vault 11-16 (`ext/ds42_conv`: P1-P6 incl. deep neural GAM .95150, cv_fortress stack .95256) | — | ko42 −0.000004; vault + megayak +0.000029 (megayak alone +0.000039) → null. Session end 21:15 |
