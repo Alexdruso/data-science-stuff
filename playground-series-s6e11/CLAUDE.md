@@ -951,3 +951,10 @@ student LM is well-specified for this generator (favourable), and the real gener
 | 11-16 16:15 | **SIM-1 data**: 700k rows sampled from the seed-1 compact LM (T=1, fixed order; 899 malformed rows rejected, as GReaT does) → `data/sim`, exact Bayes `results/sim_bayes.npy` | Bayes AUC **0.95240** (folds .95298/.95295/.95097/.95286/.95222) | the synthetic world sits at almost exactly the real pool's level (0.9527) |
 | 11-16 16:17 | SIM-1 student: digit/per-value TE XGB d3 (`dte_pilot.py` arm A, fold 1) | sim **0.94771** vs Bayes 0.95298 → gap **0.0053** (real data same model 0.94948) | trees leave 0.005 on the table in a world whose generator is an LM. LM student pending |
 | 11-16 16:25 | harvest 40 (kiza slim, evgendvorkin EDA, longnguyen xgb, goodpjw ladder-meets-stack) | — | no OOF files → nothing to add |
+| 11-16 17:21 | **SIM-1 LM student** (arm-B recipe = the generator's own recipe, 9.35k positives, fold 1) | Bayes **0.95298** / LM student **0.94827** (−0.0047) / digit-TE trees 0.94771 (−0.0053) / nested stack LM+trees **0.94943** (−0.0036); rank corr(Bayes, LM) .970 | **The plateau is estimation error, not a ceiling**: even a perfectly specified student misses the Bayes AUC by 0.0047 at this many positives, and the students' sim AUCs match their real fold-1 counterparts (LM .9489, trees .9495). If the real world is alike, the real pool (f1 .9515) sits ~0.002-0.003 below its ceiling. Caveat: the real generator learned P(x|1) from 339 orig positives → likely simpler than this one (fit to 9.35k) → real gap may be smaller |
+
+**SIM-2 (11-16 17:25, instrument): variance vs bias of the gap.** In the sim world: LM student seed 2 (`--seed 1`) and
+2-seed average; + XGB raw / EBM students; nested-LR "sim pool" over all students. Read: how much of the 0.0047 gap seed
+averaging and stacking close. If a sim pool of ~4 students closes to ≤ 0.001, the real pool is likely at its ceiling;
+if the gap stays ≥ 0.002 after averaging, the residual is bias → levers must change the inductive bias (e.g. priors that
+share strength between the y=0 and y=1 conditionals), not add members.
