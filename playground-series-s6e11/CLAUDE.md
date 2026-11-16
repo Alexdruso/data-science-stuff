@@ -996,3 +996,4 @@ fold-1 real read = its fidelity, expected ~.92 like the GReaT replicas). Step 2 
 with `sim_ceiling.py --model_pt results/_clm_orig_e30_first/f1_model.pt`, train the same students, read Bayes − students.
 If the gap there is ≤ 0.001, the real pool is at its ceiling; if it stays ~0.003-0.005, the shared-error picture holds for a
 real-generator-like world.
+| 11-16 21:25 | **pool_v13b submitted** (user asked; best OOF 0.952713). Finals candidates on the board: pool_v13b (#1 by CV), pool_v11 (0.952705) |
