@@ -900,3 +900,19 @@ fits one fixed 25% negative subsample 10 times; this draws a new 25% each epoch 
 sees ~94% of the fold's negatives. XGB gained ≤ +0.0006 from 4× negatives (Day 9). Reference: arm B seeds 0/1 mean
 0.94894 (seed noise ≈ 0.0001). **Bar:** solo ≥ 0.94944 (+0.0005) or fold_member ≥ +0.0001. Expectation: +0.0002 solo,
 absorbed. Prior 5%.
+
+## Day 11 (2026-11-16)
+- Session 08:05 → 22:00. PC had rebooted (uptime 4 min at 08:08) → PR-28 died after epoch 2; resumed from its
+  checkpoint 08:40 (`logs/pr28_f1_resume.log`, `--tag _first_ep10_rs`). No sudo → GPU power cap not available.
+- LB top **0.95931** (Smart Manoj), 0.95725 (Dharun MK), 0.95568, 0.95499; best public notebooks 0.95421-0.95423
+  (goodpjw LM Ladder, areebbb, asteriospanoras "This Score Is Not Real", malyshev = 0.8/0.2 rank mix of the two).
+  The +0.005 jumps of the top two have no notebook and are far beyond any CV-backed file (best public nested CV
+  .95260) → LB probing / public-split fitting; does not concern the private 80%. Ignore.
+| 11-16 08:30 | harvest 36 (14 kernels since 11-13: azizdzhon BPE-token TE LGB .95052, zohrab GLM-offset artifacts (all = goodpjw copies already pooled), yekenot RealMLP v3 .95019, kiza digit trees/catboost/resnet, liamob96 hill climb, dhananjay part 3 wide stack/mix, naumov xgb2_12, sameershaikh "every bank found" wide stack (nested .95256); `ext/ko36`, `ext/ko36_conv` via scratch conv) | — | `pool_add_dir` on v7: ko36 5 new **+0.000017**, ko36_conv 4 new **+0.000027** (megayak alone +0.000039) → null. Every public wide stack (.95256-.95260) still < pool_v11 |
+| 11-16 08:50 | ep10 LM per-column LLR terms (24, standardized) as stacker columns vs their sum, fold 1 inside v7+megayak member matrix | sum −0.000336, cols −0.000286, cols+sum −0.000361 | cols − sum +0.00005 → null (the re-weighting of per-column terms carries nothing) |
+
+**PR-29 (11-16 09:05, before the number): 5-fold compact label-first LM leg** (PR-18 arm B recipe: `clm_leg.py --label
+first`, distilgpt2, 25% negatives, ep10, lr 2e-4, bs 64, K=4 val and test; Kaggle `s6e11-clm-5fold`, GPU0 folds 1-3, GPU1
+folds 4-5). Our best own fold-1 LM (0.94898, +0.0005 solo over `_lm_distilgpt2_ep10`), never built as a full leg.
+**Bar:** pool_v11 + this leg ≥ pool_v11 + 0.0001 (2.5 sd) → submit. Honest expectation: fold-1 fold_member −0.000024 →
++0.00000…+0.00004 at pool level (absorbed). Runs on otherwise idle Kaggle quota. Prior 7%.
