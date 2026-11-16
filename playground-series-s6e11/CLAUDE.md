@@ -959,3 +959,10 @@ averaging and stacking close. If a sim pool of ~4 students closes to ≤ 0.001, 
 if the gap stays ≥ 0.002 after averaging, the residual is bias → levers must change the inductive bias (e.g. priors that
 share strength between the y=0 and y=1 conditionals), not add members.
 | 11-16 18:30 | **SIM-2 variance vs bias** (sim fold 1; Bayes 0.95298) | LM seed 0 .94827 / seed 1 .94853 (corr .984) / **2-seed avg .94907** (+0.0007); XGB d2 raw .94534; digit-TE trees .94771; nested stack (2 LMs + TE + XGB) **.94973** (−0.0033); Bayes added to that stack .95286 (the students add nothing to the truth) | Seed averaging and stacking close only ~0.0015 of the 0.0047 gap; the rest is **shared estimation error**: every student sees the same 9.35k positives and makes the same mistakes (seed corr .984 ≫ corr with Bayes .970). That part is not reducible by adding members, seeds, model classes or stackers on the same rows, which is exactly the 10-day null pattern. Reading for the real pool: it sits at the data-limited frontier (≈ Bayes − 0.003 in an LM-generated world); the honest-CV plateau (.9526-.9527 for us and every public CV-backed stack) is that frontier, and the private LB among honest teams will be decided by noise-level edges |
+
+**SIM-3 (11-16 18:40, before the number): do unlabeled rows reduce the shared estimation error in the sim world?** PR-19's
+recipe (`clm_leg.py --label any --unlab_val`: the 140k fold-1 val rows label-free in a label-anywhere fit) on `data/sim`.
+Reference: sim label-first students .94827/.94853 (seed sd ~.0002; real PR-18: label-any first-read ≈ label-first).
+Unlabeled rows are the only extra *information* available; if they do not help where the generator is exactly an LM of
+this kind, semi-supervision is closed for good; if they help (≥ +0.0005 first read), PR-19's real-data failure was
+specific and worth a re-run with test rows. Prior 15%.
