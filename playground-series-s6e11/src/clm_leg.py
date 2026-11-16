@@ -276,7 +276,7 @@ def main() -> None:
     tr = rd(DATA_DIR / "train.csv").with_columns(pl.col("id").cast(pl.Int64)).sort("id")
     te = rd(DATA_DIR / "test.csv").with_columns(pl.col("id").cast(pl.Int64)).sort("id")
     og = rd(DATA_DIR / "orig" / "credit_card_fraud_2026.csv")
-    ref = build_features(pl.read_csv(DATA_DIR / "train.csv"))
+    ref = build_features(pl.read_csv(DATA_DIR / "train.csv", infer_schema_length=None))
     assert (ref["id"].to_numpy() == tr["id"].to_numpy()).all()
     y = ref[TARGET].to_numpy().astype(int)
     folds = fold_assignment(y)

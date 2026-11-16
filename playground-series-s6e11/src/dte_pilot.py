@@ -61,7 +61,7 @@ def main() -> None:
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
-    df = build_features(pl.read_csv(DATA / "train.csv"))
+    df = build_features(pl.read_csv(DATA / "train.csv", infer_schema_length=None))
     y = df[TARGET].to_numpy().astype(np.int64)
     folds = fold_assignment(y)
     X = df.select(["id", *RAW_COLS]).to_pandas()
@@ -81,7 +81,7 @@ def main() -> None:
         cols = list(full_tr.columns) if arm == "A" else [c for c in full_tr.columns if c not in ZERO]
         p = {"objective": "binary:logistic", "eval_metric": "auc", "tree_method": "hist", "device": a.device,
              "max_depth": 3, "learning_rate": 0.05, "max_bin": 2048, "subsample": 0.8, "colsample_bytree": 0.8,
-             "min_child_weight": 5, "seed": a.seed, "nthread": 6}
+             "min_child_weight": 5, "seed": a.seed, "nthread": int(os.environ.get("NTHREAD", 6))}
         if arm == "C":
             groups: dict[str, list[int]] = {}
             for i, c in enumerate(cols):
