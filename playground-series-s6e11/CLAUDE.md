@@ -1047,3 +1047,4 @@ fold_member ≥ +0.0001. Expectation 0…+0.0003 solo. Prior 7%.
   If it passes: a second EM step (student as teacher) and the co-training variant (views R / B are conditionally
   independent given y, `src/cond_indep.py` → textbook co-training conditions).
 - User direction (11-17 18:45): stop leading with harvests; generate and test own ideas.
+| 11-17 20:46 | **S12-2b companion: XGB d2 raw + the same pseudo-labelled test rows** (all 300k, teacher = fold-1 LM, labels drawn once; paired, fold 1) | base .94662 / + pseudo rows **.94665** (+0.00003) | fold_member base 0.000000, pseudo **−0.000019** → FAIL: the LM's knowledge does not reach the trees through unlabeled test rows in any form the pool lacks |
