@@ -265,6 +265,7 @@ def main() -> None:
                     help="PR-30: add the 20k original rows (labels from orig), positives repeated this many times")
     ap.add_argument("--orig_only", action="store_true",
                     help="SIM-4: fit on the 20k original rows only (all of them, orig labels) = a generator replica")
+    ap.add_argument("--init_pt", default="", help="SIM-5: start the fit from this state_dict (same table)")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     reads = READS if a.label == "any" else (a.label,)
@@ -335,6 +336,9 @@ def main() -> None:
         prior_fix = np.log(a.neg_frac / a.pos_frac)
         torch.manual_seed(1000 + k + a.seed)
         model = build_model(a.model, tb)
+        if a.init_pt:
+            model.load_state_dict(torch.load(a.init_pt, map_location=DEV))
+            print(f"  init from {a.init_pt}", flush=True)
         print(f"fold {k}:", flush=True)
         if a.bench:
             t1 = time.time()

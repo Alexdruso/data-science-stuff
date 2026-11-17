@@ -999,3 +999,17 @@ real-generator-like world.
 | 11-16 21:25 | **pool_v13b submitted** (user asked; best OOF 0.952713). Finals candidates on the board: pool_v13b (#1 by CV), pool_v11 (0.952705) |
 | 11-16 21:37 | **SIM-4 step 1**: compact label-first replica on the 20k orig rows only (30 ep) | real fold-1 AUC **0.90445** (GReaT replicas .920-.928) | usable as a "339-positive" generator. Step 2 started 21:40: 700k rows → `data/sim4`, Bayes → `results/sim4_bayes.npy` (`logs/sim4_gen.log`, ~55 min; then drop malformed rows as for SIM-1 and run `S6E11_DATA=sim4` students: `clm_leg.py --tag _sim4_first_ep10`, `dte_pilot.py --arms A`, `sim_students.py 1`) |
 | 11-16 23:10 | SIM-4 step 2: `data/sim4` ready (699,099 rows after dropping 861 malformed; Bayes AUC 0.93226, folds .93572/.93112/.92857/.93170/.93375) | — | students started 23:05 and **stopped by the user at 23:10** before any number. **RESUME:** `S6E11_DATA=sim4 ~/venvs/lm/bin/python src/clm_leg.py --folds 1 --label first --model distilgpt2 --epochs 10 --tag _sim4_first_ep10 --no_test` (~75 min) and `S6E11_DATA=sim4 NTHREAD=4 python src/dte_pilot.py --fold 1 --arms A` (~10 min), then compare against `results/sim4_bayes.npy` on fold 1 (same snippet as SIM-2) |
+
+## Day 12 (2026-11-17)
+- Session 09:38 → 22:00. PC had rebooted again (uptime 1 h at 09:38). LB top 0.95960 / 0.95837 (probers, as on 11-16).
+| 11-17 09:50 | SIM-4 student: digit-TE XGB d3 (`dte_pilot.py` arm A) on `data/sim4`, fold 1 | sim4 **0.92472** vs Bayes f1 **0.93572** → gap **0.0110** (SIM-1 world: 0.0053) | trees sit twice as far from Bayes in the replica world. LM student running (`logs/sim4_lm_f1.log`) |
+
+**SIM-5 (11-17 10:00, registered before any number): does a generator-matched prior close the shared estimation error?**
+In the sim4 world the true generator is a compact LM fit on the 20k orig rows. Student arms (fold 1, arm-B recipe, ep10):
+(a) default init (= SIM-4 student, running); (b) init from an independent orig-only replica (`--orig_only --seed 1`, same
+recipe as the generator, different seed) → `--init_pt`. (b) is the most favourable form of the "replica-init" lever
+(PR-1 / hand-off item 2): the prior matches the generator in kind, format and data. **Bar:** (b) − (a) ≥ +0.001 on fold 1 →
+the real 5-fold replica-init leg (Kaggle) is worth building and pricing in the pool; < +0.0005 → replica-init closed (the
+real replica .904 is a far weaker match than this one). Prior 20%.
+| 11-17 10:30 | harvest 43 (14 kernels since 11-16 21:00 + 2 datasets): shivam triple-GLM joint-TE cb/lgb/xgb (.9502-.9506, `ext/ko43_conv/sh3_*`), yekenot RealMLP 11-17 re-run .95031 (`yk_rmlp17`), naumov XGB2_12 (duplicate), alexchilton 13 OOF without test files, sriram/malyshev datasets = test-only LB blends | — | 4 new: **−0.000012** → null |
+| 11-17 10:50 | **SIM-4 students** (replica world: generator = compact LM fit on the 20k orig rows; fold 1, Bayes **0.93572**) | LM arm-B student **0.92499** (gap 0.0107, rho(Bayes) .935) / digit-TE trees .92472 (0.0110) / XGB d2 raw .92184 (0.0139) / nested stack of the three **0.92807 (gap 0.0077)** | In a world whose generator learned P(x\|1) from 339 positives, the students sit **2× further** from Bayes than in SIM-1 (stack gap 0.0033 there). The "lower-complexity real generator → smaller gap" hope is wrong in this world: the gap grows. If the real world is alike, the real pool may sit well below its ceiling, and the information that can close it is the generator's prior → SIM-5 decides whether a replica prior recovers it |
