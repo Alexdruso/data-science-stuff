@@ -1048,3 +1048,13 @@ fold_member ≥ +0.0001. Expectation 0…+0.0003 solo. Prior 7%.
   independent given y, `src/cond_indep.py` → textbook co-training conditions).
 - User direction (11-17 18:45): stop leading with harvests; generate and test own ideas.
 | 11-17 20:46 | **S12-2b companion: XGB d2 raw + the same pseudo-labelled test rows** (all 300k, teacher = fold-1 LM, labels drawn once; paired, fold 1) | base .94662 / + pseudo rows **.94665** (+0.00003) | fold_member base 0.000000, pseudo **−0.000019** → FAIL: the LM's knowledge does not reach the trees through unlabeled test rows in any form the pool lacks |
+- **Own-idea queue for next session** (none run yet; register each before running):
+  1. S12-2 follow-ups if it passes: second EM step (student → teacher), soft labels re-drawn every epoch, then a 5-fold leg.
+  2. Co-training over the two conditionally independent views (R = 11 dependent fields, B = 13 independent ones,
+     `src/cond_indep.py`): each view's model labels test rows for the other (the textbook case where unlabeled data helps).
+  3. Sim-world recipe search with a low-noise metric: in `data/sim` (Bayes known) rank LM-student variants by
+     corr(student LLR, Bayes LLR) over all 140k val rows instead of AUC on ~2.3k positives (dropout, weight decay,
+     epochs 6-14, neg_frac, model width); port only variants that move that metric to real data.
+  4. Tokenisation marginalisation: the generator sampled BPE pieces freely, so a numeric string can come from several
+     tokenisations; score log P(x|y) as a logsumexp over the 2-3 most likely tokenisations of each numeric value.
+  5. 10-fold LM leg: each model sees 90% of the positives (+12.5%; −0.0013 per halving ⇒ ~+0.0002 solo on the test side).
