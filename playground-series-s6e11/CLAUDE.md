@@ -1034,3 +1034,16 @@ labels drawn once; positives + 25% of negatives (~5k + ~74k rows) added to the f
 train subsample as `_clm_first_ep10_first` .94898 → paired). Rationale: unlabeled test rows are the only new samples of the
 generator; for a generative model EM can use them (SIM-3's label-free variant could not). **Bar:** solo ≥ .94898 + 0.0005 or
 fold_member ≥ +0.0001. Expectation 0…+0.0003 solo. Prior 7%.
+| 11-17 20:28 | **S12-1 LM across-order spread** (fold 1, seed-1 arm-B LM, 8 separate orders) | per-order solo .94778-.94871, mean .94894; per-row sd alone AUC **0.558** (corr with mean −0.09) | fold_member: mean −0.000064, sd −0.000032, mean×sd −0.000080, joint −0.000071 → **FAIL**. The LM's order disagreement is a weak fraud signal (sd > 0 on suspicious rows) that the pool already holds |
+
+### 11-17 hand-off (20:35)
+- No new best; pool_v13b 0.952713 (submitted 11-16) stays finals #1. Closed today: SIM-4 (replica world gap 0.0077 stacked),
+  SIM-5 replica-init (−0.002 even in the replica world; independent replica rho(Bayes) .78 → generator LLR is mostly
+  seed-specific), S12-1 order spread, residual scans (no 1-D/2-D blind spot), harvests 43-46 (null).
+- **In flight at session end: S12-2 self-training** (teacher `results/_lmord_f1_test.npy` = seed-1 LM on test, K=2; student
+  `logs/s122_student.log` → `results/_clm_s122_pseudo_first/f1_val.npy`, ~22:30). **RESUME:** compare with
+  `_clm_first_ep10_first` (.94898, same seed and train subsample) and run
+  `python src/fold_member_eval.py _clm_s122_pseudo_first _clm_first_ep10_first`. Bar in the S12-2 registration.
+  If it passes: a second EM step (student as teacher) and the co-training variant (views R / B are conditionally
+  independent given y, `src/cond_indep.py` → textbook co-training conditions).
+- User direction (11-17 18:45): stop leading with harvests; generate and test own ideas.
