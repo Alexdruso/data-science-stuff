@@ -1058,3 +1058,4 @@ fold_member ≥ +0.0001. Expectation 0…+0.0003 solo. Prior 7%.
   4. Tokenisation marginalisation: the generator sampled BPE pieces freely, so a numeric string can come from several
      tokenisations; score log P(x|y) as a logsumexp over the 2-3 most likely tokenisations of each numeric value.
   5. 10-fold LM leg: each model sees 90% of the positives (+12.5%; −0.0013 per halving ⇒ ~+0.0002 solo on the test side).
+| 11-17 21:58 | S12-2 student **killed by the user at step 32000/35420** (90%), before scoring | — | no read. A checkpoint `results/_clm_s122_pseudo_first/f1_ckpt.pt` may allow a resume: re-run the same `clm_leg.py ... --pseudo_test results/_lmord_f1_test.npy --tag _s122_pseudo` command (same seed → same pseudo labels) |
