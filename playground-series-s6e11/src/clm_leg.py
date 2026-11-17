@@ -265,6 +265,9 @@ def main() -> None:
                     help="PR-30: add the 20k original rows (labels from orig), positives repeated this many times")
     ap.add_argument("--orig_only", action="store_true",
                     help="SIM-4: fit on the 20k original rows only (all of them, orig labels) = a generator replica")
+    ap.add_argument("--pseudo_test", default="",
+                    help="S12-2: npy of teacher log-odds on the test rows (test id order, teacher fit without this fold); "
+                         "labels drawn once from them (prevalence-matched), positives + neg_frac of negatives added")
     ap.add_argument("--init_pt", default="", help="SIM-5: start the fit from this state_dict (same table)")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
@@ -326,6 +329,18 @@ def main() -> None:
             fit_idx = np.concatenate([fit_idx, o_keep, *[og_idx[oy == 1]] * (a.orig_pos_rep - 1)])
             print(f"  + {len(fit_idx) - keep.sum()} original rows ({int(oy.sum())} positives x{a.orig_pos_rep})",
                   flush=True)
+        if a.pseudo_test:
+            from scipy.optimize import brentq
+            from scipy.special import expit
+            lo = np.load(a.pseudo_test).astype(float)
+            assert len(lo) == nte
+            sh = brentq(lambda c: expit(lo + c).mean() - y.mean(), -20, 20)  # prevalence match, no val labels
+            yt = (np.random.default_rng(3000 + k + a.seed).random(nte) < expit(lo + sh)).astype(int)
+            te_rows = np.arange(ntr, ntr + nte)
+            y_dev[torch.as_tensor(te_rows, device=DEV)] = torch.as_tensor(yt, device=DEV)
+            t_keep = te_rows[(yt == 1) | (rng.random(nte) < a.neg_frac)]
+            fit_idx = np.concatenate([fit_idx, t_keep])
+            print(f"  + {len(t_keep)} pseudo-labelled test rows ({yt.sum()} positives, shift {sh:+.3f})", flush=True)
         if a.orig_only:
             oy = og[TARGET].cast(pl.Int64).to_numpy()
             fit_idx = np.arange(ntr + nte, ntr + nte + len(og))

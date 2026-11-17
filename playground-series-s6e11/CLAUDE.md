@@ -1020,3 +1020,17 @@ real replica .904 is a far weaker match than this one). Prior 20%.
 - Magnitude gate (no run): EM / pseudo-labels on the ~5k unlabeled test positives. Upper bound = perfectly labelled +50%
   positives ≈ +0.0008 solo LM (−0.0013 per halving), less in the pool; EM recovers a fraction and SIM-3 found label-free
   rows worth 0 even in an LM world → < +0.0002 pool at best, under the bar → not run.
+| 11-17 18:40 | harvest 46 (amanatar "frontier & dual shield" = test-only submissions; no other new kernels/datasets with OOF) | — | null |
+- 11-17 18:45 user: "harvesting keeps us behind by construction — try own ideas". Harvesting stops being the default activity.
+| 11-17 18:55 | **pool residual scans** (pool_v13b OOF, Platt-recalibrated; excess positives / sqrt(sum p(1-p)) per cell) | 1-D: 24 fields × ≤20 bins, max \|z\| **2.26**; 2-D: all 276 field pairs × 8×8 bins = 8,980 cells, max \|z\| **3.67** (null max ≈ 3.9) | the pool is calibrated in every marginal and pairwise segment: no coarse blind spot exists; the residual is row-level (estimation error), as the SIMs say |
+
+**S12-1 (11-17 18:50, before the number): LM across-order spread.** Fold-1 arm-B LM (seed 1) scored under 8 separate column
+orders (`src/lm_orders.py`). If the per-row sd of the 8 LLRs (LM uncertainty) carries signal the pool lacks, fold_member
+(+ sd, + mean×sd) ≥ +0.0001. Prior 5%.
+
+**S12-2 (11-17 19:00, before the number): self-training on the test rows (hard EM, one step).** Teacher = the fold-1 arm-B LM
+(seed 1, trained without fold 1) scores the 300k test rows (K=2); log-odds shifted to the train prevalence (no val labels);
+labels drawn once; positives + 25% of negatives (~5k + ~74k rows) added to the fold-1 fit of the arm-B recipe (seed 0, same
+train subsample as `_clm_first_ep10_first` .94898 → paired). Rationale: unlabeled test rows are the only new samples of the
+generator; for a generative model EM can use them (SIM-3's label-free variant could not). **Bar:** solo ≥ .94898 + 0.0005 or
+fold_member ≥ +0.0001. Expectation 0…+0.0003 solo. Prior 7%.
