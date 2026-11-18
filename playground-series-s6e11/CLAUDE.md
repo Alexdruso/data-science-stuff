@@ -1114,3 +1114,7 @@ seed 0) scored with an EMA of the weights (`--ema 0.9998`, horizon ~5k steps). S
 FAIL on the pool half; the read decides whether EMA is the default for any future LM leg (free variance reduction). Prior 5%.
 PR-33 Kaggle arms (registered 14:12, same bar and read; kernel `s6e11-pr33`): **b** ep14 + EMA 0.9998; **c** lr 3e-4 + EMA 0.9998
 (ep10). Rationale: real ep20 overfit (11-03); the averaged weights may hold the extra fitting without the late-epoch noise.
+| 11-18 15:18 | **PR-33a EMA 0.9998 on real data** (arm-B recipe, fold 1, seed 0, local) | solo **0.94905** (arm B .94898) | fold_member **+0.000036** (arm B −0.000017, 2-seed mean −0.000003) → below the +0.0001 bar (**FAIL as registered**), but the first positive own-LM fold read since Day 9; order-redraw noise of this read is ~3e-5, so it is +1.7 sd over arm B. Kaggle arms b/c pending |
+- PR-33 replication (15:20, before its number): seed 1 + EMA (`--seed 1 --ema 0.9998 --tag _ema_s1`) paired with `_clm_first_ep10_s1_first`
+  (.94890). If its fold_member is again ≥ +0.00003 over its non-EMA seed **and** the 2-EMA-seed mean reaches ≥ +0.0001 → 5-fold
+  EMA leg(s) on Kaggle, priced in the full pool (bar +0.0001 over pool_v13b).
