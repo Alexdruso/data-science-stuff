@@ -1155,10 +1155,9 @@ own LM file for any finals rebuild. Prior 5%.
   **RESUME:** price with `OMP_NUM_THREADS=4 python src/pool_add_dir.py ext/ds23 ext/own_ema5f` (subtract megayak alone
   +0.000039; PR-29's plain leg gave +0.000006). Bar +0.0001 → rebuild pool_v14 = v13b sources + the EMA leg(s) and submit.
 - Fold-level EMA − plain: +0.00005 (f1, 2 seeds), +0.00008 (f2), −0.00001 (f3), −0.00004 (f4) → ≈ seed noise; expect PR-34 FAIL.
-- **Next session (own ideas, not harvests):** the day closed the LM-recipe axis on real data from both sides (dropout, epochs,
-  lr, EMA, sim labs). What has not been tested is *sharpness at scoring time* with the generator's own sampling rule —
-  score each token under the student's T=0.7 / top-k 50 renormalised distribution (exact zeros outside top-k), since real
-  data rewards sharper students (PR-16 fed rank *features* to an LR; this changes the LLR itself). Register before running.
+- **Next session:** (1) price PR-34 + the seed-1 EMA leg (commands above; expect FAIL). (2) PR-36 (generator-rule scoring)
+  FAILED at 21:22 — scoring-time sharpness is closed too. Every axis tried today is closed; remaining untested classes need
+  new information (none identified). Finals: pool_v13b #1 by nested CV; hedge choice worth ≤ 1e-5 (11-13 arithmetic).
 
 **S13-1 (11-18 19:35, before the number): is "sharper is better" family-independent?** Digit/per-value TE XGB d3 (`dte_pilot.py`
 arm A, fold 1) with TE smoothing m 5 and 2 vs the default 20 (arm A .94948). Bar: solo ≥ +0.0003 and fold_member ≥ +0.0001.
@@ -1180,3 +1179,4 @@ logits / T, truncated to the top 50 value tokens + END and renormalised, tokens 
 sharper students (PR-31/32); PR-16 fed rank features to an LR, this changes the LLR itself. **Bar:** fold_member ≥ +0.0001 over
 the T 1 untruncated read of the same model. Expectation: 11-05 temperature scaling of the short-format LM lost pool gain as T
 fell; truncation is new. Prior 7%.
+| 11-18 21:22 | **PR-36 generator-rule scoring** (EMA f1 model, K=4, top-k 50 renormalised, floor −14; Kaggle) | T 0.7 **0.89696** / T 1.0 **0.87322** vs untruncated 0.94905 | fold_member −0.000083 / −0.000024 → **FAIL**. The student puts too many true tokens outside its own top 50 (PR-16: 0.58/row), so hard zeros become large spurious LLR jumps; the generator's truncation cannot be emulated by a student whose ranks only loosely match its own (same lesson as PR-16). Scoring-time sharpness closed |
