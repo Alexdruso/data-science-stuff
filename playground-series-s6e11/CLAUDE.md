@@ -1138,7 +1138,8 @@ own LM file for any finals rebuild. Prior 5%.
   SIM-6 recipe search (sim winners EMA/dropout 0.2/ep6), PR-31/32 (dropout 0.2/0.3/0.05 all worse on real: 0.1 is the
   optimum), SIM-7 (sim4 also favours regularisation → **no sim world is a valid recipe lab**), PR-33 (EMA: +0.00005 per run
   at fold level, replicated; level with a plain 2-seed mean; ep14/lr3e-4 + EMA worse), per-column LLR clip/power (null;
-  extreme per-column terms are signal).
+  extreme per-column terms are signal), S13-1 TE smoothing (sharper TE: null), PR-35 Kumo Tabular (user asked; T4 caps
+  context at ~30k; solo .9455, fold_member +0.00002/−0.00001, absorbed).
 - Measured facts: in the sim the label-LR stacker is oracle-efficient (gap = member error only); LM–tree errors share only
   .42 correlation; **real data rewards sharper students than any sim world** (less regularisation is never worse there, more
   always is).
