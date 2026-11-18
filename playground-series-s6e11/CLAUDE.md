@@ -1102,3 +1102,6 @@ recipe: dropout 0.2 vs the existing sim4 student (`_clm_sim4_first_ep10_first`, 
 recipe search moves to sim4 (dropout 0.05, epochs 14, lr 3e-4). Invalid → no sim lab for recipes; close the axis.
 In parallel, **PR-32 (real, local GPU): dropout 0.05** (arm-B recipe otherwise, fold 1, seed 0). Bar as PR-31 (solo ≥ .94948
 or fold_member ≥ +0.0001). Prior 8%.
+| 11-18 11:48 | SIM-6 dropout 0.3 (sim, local; finished before the cancel) | corr .97175, AUC .94924, shared .175/.180 | the sim optimum is ≈ dropout 0.2 (0.1 .9722 / 0.2 .9757 / 0.3 .9718); moot after PR-31 |
+| 11-18 12:47 | SIM-6 wave 2 (Kaggle sim6-c, sim world) | EMA 0.99995 over 14 ep corr .97368 (EMA 0.9998 ep10 .97565); gpt2-124M student **.93950** (AUC .94406) | longer EMA horizon worse; the larger base model overfits badly in the sim world (its generator is distilgpt2). Moot for the real recipe after PR-31 |
+| 11-18 12:57 | **PR-32 real dropout 0.05** (arm-B recipe, fold 1, seed 0, local) | **0.94733** vs arm B (0.1) 0.94898 | fold_member −0.000033 → **FAIL**. Real dropout curve: 0.05 −0.0017 / 0.1 peak / 0.2 −0.0008 / 0.3 −0.0008 → the default sits at the real optimum; recipe axis closed on real data |
