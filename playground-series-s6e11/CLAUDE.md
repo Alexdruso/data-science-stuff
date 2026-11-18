@@ -1131,3 +1131,23 @@ own LM file for any finals rebuild. Prior 5%.
   2-seed EMA own LM for the finals rebuild (fold 1 val exists; its test still needs scoring). Same PR-34 bar, priced together.
 | 11-18 18:45 | fold-2 read of the EMA recipe (local seed-1 EMA leg fold 2 vs PR-29's plain fold 2, `fold_member_eval.py --fold 2`) | solo **.95023** vs .94916; delta **+0.000094** vs +0.000012 | the largest own-LM fold read since Day 9 (+0.00008 over the plain recipe on fold 2; fold 1: +0.00005/+0.00004 on two seeds). Different seeds, so part is seed luck; the 5-fold EMA legs (PR-34 Kaggle + local seed 1) priced in the full pool decide |
 | 11-18 19:21 | fold-3 read, same pair (seed-1 EMA vs PR-29 plain) | solo .95560 vs .95550; delta +0.000073 vs +0.000081 | no edge on fold 3. EMA − plain over folds 1/2/3: +0.00005 (2 seeds) / +0.00008 / −0.00001 → mean ≈ +0.00004 at fold level → expected pool-level gain ≈ +0.00002-4 (PR-34 bar +0.0001 likely FAIL, as registered) |
+
+### 11-18 hand-off (19:30, updated at session end)
+- **No new best**; pool_v13b 0.952713 (submitted 11-16) stays finals #1. Nothing reached a bar → no submission.
+- Closed today: S12-2 self-training (−0.0005 solo), rarity correction (sim +0.0003 with Bayes supervision, real null),
+  SIM-6 recipe search (sim winners EMA/dropout 0.2/ep6), PR-31/32 (dropout 0.2/0.3/0.05 all worse on real: 0.1 is the
+  optimum), SIM-7 (sim4 also favours regularisation → **no sim world is a valid recipe lab**), PR-33 (EMA: +0.00005 per run
+  at fold level, replicated; level with a plain 2-seed mean; ep14/lr3e-4 + EMA worse), per-column LLR clip/power (null;
+  extreme per-column terms are signal).
+- Measured facts: in the sim the label-LR stacker is oracle-efficient (gap = member error only); LM–tree errors share only
+  .42 correlation; **real data rewards sharper students than any sim world** (less regularisation is never worse there, more
+  always is).
+- **In flight at session end:** (1) Kaggle `s6e11-clm5f-ema` (PR-34, 5-fold EMA compact LM, K=4 val/test; GPU1 folds 4-5
+  ~21:15, GPU0 folds 1-3 ~23:30) → `kaggle kernels output alessandrosanvito/s6e11-clm5f-ema -p kaggle_out/ema5f`, copy
+  `_clm_5f_ema_first/` into `results/`, then `python src/assemble_folds.py results/_clm_5f_ema_first ext/own_ema5f/ema5f`.
+  (2) local seed-1 EMA leg (`logs/ema_s1_leg.log`, folds 2-5 + test; resumable with the same command:
+  `HF_HUB_OFFLINE=1 ~/venvs/lm/bin/python src/clm_leg.py --folds 2 3 4 5 --label first --model distilgpt2 --epochs 10 --ema 0.9998 --seed 1 --k_val 4 --k_test 4 --tag _ema_s1`;
+  its fold 1 has val only → score f1 test from `f1_model.pt` before assembling).
+  **RESUME:** price with `OMP_NUM_THREADS=4 python src/pool_add_dir.py ext/ds23 ext/own_ema5f` (subtract megayak alone
+  +0.000039; PR-29's plain leg gave +0.000006). Bar +0.0001 → rebuild pool_v14 = v13b sources + the EMA leg(s) and submit.
+- Fold-level EMA − plain: +0.00005 (f1, 2 seeds), +0.00008 (f2), −0.00001 (f3) → honest expectation +0.00002-4 at pool level.
