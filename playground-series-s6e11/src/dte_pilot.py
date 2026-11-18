@@ -60,6 +60,7 @@ def main() -> None:
     ap.add_argument("--arms", default="A,B,C")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--smooth", type=float, default=20.0, help="TargetEncoder smoothing (11-18 sharpness screen)")
     a = ap.parse_args()
     df = build_features(pl.read_csv(DATA / "train.csv", infer_schema_length=None))
     y = df[TARGET].to_numpy().astype(np.int64)
@@ -72,7 +73,7 @@ def main() -> None:
     kcols = [c for c in keys.columns if c != "id"]
     tr, va = folds != a.fold, folds == a.fold
     ktr, kva = add_fold_safe_target_encoding(keys.loc[tr, kcols], y[tr], [keys.loc[va, kcols]], kcols, {1: "f"},
-                                             smooth=20.0, inner_cv=5, seed=a.seed)
+                                             smooth=a.smooth, inner_cv=5, seed=a.seed)
     te_cols = [c for c in ktr.columns if c.startswith("TE_")]
     full_tr = pd.concat([X.loc[tr, RAW_COLS].reset_index(drop=True), ktr[te_cols].reset_index(drop=True)], axis=1)
     full_va = pd.concat([X.loc[va, RAW_COLS].reset_index(drop=True), kva[te_cols].reset_index(drop=True)], axis=1)
@@ -92,7 +93,7 @@ def main() -> None:
         dva = xgb.DMatrix(full_va[cols], y[va], enable_categorical=True)
         b = xgb.train(p, dtr, 4000, evals=[(dva, "va")], early_stopping_rounds=300, verbose_eval=False)
         pred = b.predict(dva, iteration_range=(0, b.best_iteration + 1))
-        out = RES / f"_dte{os.environ.get('S6E11_DATA', '')}_{arm}{'_s' + str(a.seed) if a.seed else ''}"
+        out = RES / f"_dte{os.environ.get('S6E11_DATA', '')}_{arm}{'_s' + str(a.seed) if a.seed else ''}{'_m' + str(a.smooth) if a.smooth != 20.0 else ''}"
         out.mkdir(exist_ok=True)
         np.save(out / f"f{a.fold}_val.npy", pred)
         print(f"fold {a.fold} arm {arm} auc {roc_auc_score(y[va], pred):.5f} iters {b.best_iteration}", flush=True)
