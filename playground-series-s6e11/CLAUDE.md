@@ -1162,3 +1162,4 @@ in-context TFM). Fold-1 pilot on Kaggle T4×2 (`kaggle_kernels/s6e11-kumo`): raw
 positives + random negatives to 30k / 80k rows, fit-once KV cache, num_estimators 4, val in 10k chunks. **Bar:**
 fold_member ≥ +0.0001 → 5 folds + test. Honest expectation: solo ~.946-.948 (TabPFN-3.5 .94717), absorbed like every TFM
 here (TabPFN-3/3.5 own and public all 0). Prior 5%.
+| 11-18 19:59 | **PR-35 Kumo Tabular** (Kaggle T4, fold 1, raw 24 fields; attention materialises the full matrix: 30k ctx × 4 estimators needs 17.9 GiB, 80k 47.7 GiB → ran 30k ctx × 1 est. (10.6 GB) and 15k ctx × 4 est. (6.5 GB); output columns are ['1.0','0.0'] — take '1.0') | solo **0.94534 / 0.94548** (TabPFN-3.5 150k ctx .94717) | fold_member −0.000013 / +0.000022, joint −0.000051; rho(mega) .948/.953 → **FAIL**. Most decorrelated TFM read here, but weaker solo and absorbed like TabPFN-3/3.5. Larger contexts need A100-class memory; not pursued (TabPFN-3.5 at 150k was absorbed too) |
