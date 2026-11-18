@@ -1112,3 +1112,5 @@ seed 0) scored with an EMA of the weights (`--ema 0.9998`, horizon ~5k steps). S
 (variance only; world-independent mechanism). Real reference: arm B .94898, 2-seed mean .94948 (fold_member −0.000003 vs single
 −0.000017). **Bar:** solo ≥ .94948 or fold_member ≥ +0.0001. Expectation: solo ≈ +0.0004, fold_member ≈ the 2-seed mean's →
 FAIL on the pool half; the read decides whether EMA is the default for any future LM leg (free variance reduction). Prior 5%.
+PR-33 Kaggle arms (registered 14:12, same bar and read; kernel `s6e11-pr33`): **b** ep14 + EMA 0.9998; **c** lr 3e-4 + EMA 0.9998
+(ep10). Rationale: real ep20 overfit (11-03); the averaged weights may hold the extra fitting without the late-epoch noise.
