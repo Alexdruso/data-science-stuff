@@ -229,7 +229,7 @@ def fit(model: torch.nn.Module, tb: Table, rows: np.ndarray, y_dev: torch.Tensor
 
 @torch.no_grad()
 def score(model: torch.nn.Module, tb: Table, rows: np.ndarray, mode: str, k: int, seed: int,
-          bs: int = 256) -> np.ndarray:
+          bs: int = 256, temp: float = 1.0, topk: int = 0, floor: float = -14.0) -> np.ndarray:
     """Per-row log-odds for one read: log p(y=1|prefix) - log p(y=0|prefix) + suffix LLR; mean over k."""
     model.eval()
     srt = np.argsort(tb.lens[rows], kind="stable")
@@ -246,7 +246,15 @@ def score(model: torch.nn.Module, tb: Table, rows: np.ndarray, mode: str, k: int
             x1 = x0.clone()
             has = labq + 1 < x0.shape[1]  # label value is an input unless it is the very last token
             x1[ar[has], labq[has] + 1] = tb.LAB + 1
-            lp = torch.log_softmax(logits(model, tb, torch.cat([x0, x1])), -1)
+            lg_all = logits(model, tb, torch.cat([x0, x1])) / temp
+            if topk:  # PR-36: the generator's sampling rule (top-k renormalised; tokens outside get `floor`)
+                kth = lg_all[..., : tb.V + 1].topk(topk, -1).values[..., -1:]
+                vals = lg_all[..., : tb.V + 1]
+                lg_all = torch.cat([vals.masked_fill(vals < kth, -1e4), lg_all[..., tb.V + 1 :]], -1)
+            lp = torch.log_softmax(lg_all, -1)
+            if topk:
+                lp = lp.clamp_min(floor)
+            del lg_all
             head = lp[ar, labq, tb.LAB + 1] - lp[ar, labq, tb.LAB]
             after = torch.arange(x0.shape[1], device=DEV)[None, :] > labq[:, None] + 1
             m = (after & (tgt >= 0)).double()  # tokens after the label value
@@ -295,6 +303,9 @@ def main() -> None:
     ap.add_argument("--dropout", type=float, default=None, help="SIM-6: resid/embd/attn dropout (GPT-2 default 0.1)")
     ap.add_argument("--ema", type=float, default=0.0, help="SIM-6: score with an EMA of the weights (decay per step)")
     ap.add_argument("--pos_w", type=float, default=1.0, help="SIM-6: loss weight of the positive rows' tokens")
+    ap.add_argument("--score_pt", default="", help="PR-36: only score fold val with this saved model (no fit)")
+    ap.add_argument("--temp", type=float, default=1.0, help="PR-36: scoring temperature")
+    ap.add_argument("--topk", type=int, default=0, help="PR-36: scoring top-k truncation over value tokens + END")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     reads = READS if a.label == "any" else (a.label,)
@@ -381,6 +392,14 @@ def main() -> None:
             model.load_state_dict(torch.load(a.init_pt, map_location=DEV))
             print(f"  init from {a.init_pt}", flush=True)
         print(f"fold {k}:", flush=True)
+        if a.score_pt:
+            model.load_state_dict(torch.load(a.score_pt, map_location=DEV, weights_only=True))
+            sv = score(model, tb, va_idx, "first", a.k_val, k, temp=a.temp, topk=a.topk) + prior_fix
+            np.save(outs["first"] / f"f{k}_val.npy", sv)
+            print(f"  fold {k} read first: val auc {roc_auc_score(y[va_idx], sv):.5f} (T {a.temp}, top-k {a.topk})", flush=True)
+            del model
+            torch.cuda.empty_cache()
+            continue
         if a.bench:
             t1 = time.time()
             fit(model, tb, fit_idx[: a.bench * a.bs], y_dev, a.label, 1, a.lr, a.bs, 1000 + k)

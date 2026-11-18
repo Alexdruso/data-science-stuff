@@ -1172,3 +1172,11 @@ fold_member ≥ +0.0001 → 5 folds + test. Honest expectation: solo ~.946-.948 
 here (TabPFN-3/3.5 own and public all 0). Prior 5%.
 | 11-18 19:59 | **PR-35 Kumo Tabular** (Kaggle T4, fold 1, raw 24 fields; attention materialises the full matrix: 30k ctx × 4 estimators needs 17.9 GiB, 80k 47.7 GiB → ran 30k ctx × 1 est. (10.6 GB) and 15k ctx × 4 est. (6.5 GB); output columns are ['1.0','0.0'] — take '1.0') | solo **0.94534 / 0.94548** (TabPFN-3.5 150k ctx .94717) | fold_member −0.000013 / +0.000022, joint −0.000051; rho(mega) .948/.953 → **FAIL**. Most decorrelated TFM read here, but weaker solo and absorbed like TabPFN-3/3.5. Larger contexts need A100-class memory; not pursued (TabPFN-3.5 at 150k was absorbed too) |
 | 11-18 20:59 | fold-4 read, seed-1 EMA vs PR-29 plain | solo .94997 vs .95033; delta −0.000009 vs +0.000031 | EMA − plain over folds 1-4: +0.00005 / +0.00008 / −0.00001 / −0.00004 → mean ≈ +0.00002 = seed noise. PR-34 (and the 2-seed EMA leg) expected to fail the +0.0001 pool bar; price it anyway next session (cost already paid) |
+
+**PR-36 (11-18 21:05, before the number): score with the generator's sampling rule.** Same fitted model (`_clm_ema_first`
+f1_model.pt, EMA arm-B, solo .94905, fold_member +0.000036), same K=4 orders (seed 1): per-token log-probs from the student's
+logits / T, truncated to the top 50 value tokens + END and renormalised, tokens outside top-k floored at −14
+(`clm_leg.py --score_pt --temp --topk`). Arms: T 0.7 + top-k 50 (GReaT defaults), T 1 + top-k 50. Rationale: real data rewards
+sharper students (PR-31/32); PR-16 fed rank features to an LR, this changes the LLR itself. **Bar:** fold_member ≥ +0.0001 over
+the T 1 untruncated read of the same model. Expectation: 11-05 temperature scaling of the short-format LM lost pool gain as T
+fell; truncation is new. Prior 7%.
