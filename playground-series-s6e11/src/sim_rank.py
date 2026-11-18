@@ -17,7 +17,8 @@ from sklearn.metrics import roc_auc_score
 from data_science_stuff.kaggle.cv import fold_assignment
 
 ROOT = Path(__file__).parent.parent
-REFS = {"sim": ("_clm_sim_first_ep10_first", "_clm_sim_first_ep10_s1_first")}
+REFS = {"sim": ("_clm_sim_first_ep10_first", "_clm_sim_first_ep10_s1_first"),
+        "sim4": ("_clm_sim4_first_ep10_first", "_clm_sim4_s1_first")}
 
 
 def main() -> None:
