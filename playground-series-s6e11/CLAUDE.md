@@ -1126,3 +1126,4 @@ Kaggle `s6e11-clm5f-ema`, GPU0 folds 1-3, GPU1 folds 4-5; ~5.5 h, idle quota). T
 (fold-level +0.00005 over PR-29's recipe, replicated on 2 seeds). **Bar:** pool_v13b + leg ≥ +0.0001 → submit. Honest
 expectation: PR-29's leg added +0.000006, so +0.00001…+0.00004 → FAIL; built because the quota is idle and the leg is the best
 own LM file for any finals rebuild. Prior 5%.
+| 11-18 16:55 | screen: robust vs sharpened sum of the ep10 LM's 24 per-column LLR terms (fold 1, `f1_val_colllr.npy`) | clip at ±3/2/1/.5: .94841/.9477/.94111/.9294 (plain sum .94843); signed power p .9/1.1/1.2/1.4: .94778/**.94858**/.94833/.94691 | shrinking extreme terms hurts monotonically → the extreme per-column terms are signal, not estimation noise (a sharp generator, as PR-31/32 say). p 1.1 fold_member −0.000026 vs plain sum −0.000038 → +0.00001, null |
