@@ -1148,7 +1148,10 @@ own LM file for any finals rebuild. Prior 5%.
   `_clm_5f_ema_first/` into `results/`, then `python src/assemble_folds.py results/_clm_5f_ema_first ext/own_ema5f/ema5f`.
   (2) local seed-1 EMA leg (`logs/ema_s1_leg.log`, folds 2-5 + test; resumable with the same command:
   `HF_HUB_OFFLINE=1 ~/venvs/lm/bin/python src/clm_leg.py --folds 2 3 4 5 --label first --model distilgpt2 --epochs 10 --ema 0.9998 --seed 1 --k_val 4 --k_test 4 --tag _ema_s1`;
-  its fold 1 has val only → score f1 test from `f1_model.pt` before assembling).
+  its fold 1 has val only → score f1 test from `f1_model.pt` before assembling). 20:44: fold 4 OOMed while scoring
+  (fragmentation after 3 folds in one process; `f4_model.pt` was saved) → `logs/ema_s1_finish.sh` (20:50) scores f4 val+test
+  with the new `src/clm_score_saved.py`, fits fold 5, then scores f1 test (~23:30). If the PC reboots, re-run whatever
+  step is missing (a fold with `f{k}_model.pt` but no val/test → `clm_score_saved.py`; no model → `clm_leg.py --folds k`).
   **RESUME:** price with `OMP_NUM_THREADS=4 python src/pool_add_dir.py ext/ds23 ext/own_ema5f` (subtract megayak alone
   +0.000039; PR-29's plain leg gave +0.000006). Bar +0.0001 → rebuild pool_v14 = v13b sources + the EMA leg(s) and submit.
 - Fold-level EMA − plain: +0.00005 (f1, 2 seeds), +0.00008 (f2), −0.00001 (f3) → honest expectation +0.00002-4 at pool level.
