@@ -1156,3 +1156,9 @@ own LM file for any finals rebuild. Prior 5%.
 arm A, fold 1) with TE smoothing m 5 and 2 vs the default 20 (arm A .94948). Bar: solo ≥ +0.0003 and fold_member ≥ +0.0001.
 Expectation: TE smoothing is already tuned in public members; ±0.0002. Prior 4%.
 | 11-18 19:29 | **S13-1 TE smoothing m 5 / 2** (digit/per-value TE XGB d3, fold 1, vs m 20) | solo .94953 / .94959 (m 20 .94948) | fold_member −0.000075 / −0.000054 (m 20 −0.000039) → **FAIL**: sharper TE buys trees +0.0001 solo that the pool already holds; the "real data rewards sharpness" finding is LM-specific |
+
+**PR-35 (11-18 19:45, user asked; before the number): NVIDIA Kumo Tabular** (`structured-data-models`, OpenMDW licence;
+in-context TFM). Fold-1 pilot on Kaggle T4×2 (`kaggle_kernels/s6e11-kumo`): raw 24 fields, context = all 9.35k fold-train
+positives + random negatives to 30k / 80k rows, fit-once KV cache, num_estimators 4, val in 10k chunks. **Bar:**
+fold_member ≥ +0.0001 → 5 folds + test. Honest expectation: solo ~.946-.948 (TabPFN-3.5 .94717), absorbed like every TFM
+here (TabPFN-3/3.5 own and public all 0). Prior 5%.
