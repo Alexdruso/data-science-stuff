@@ -1119,3 +1119,10 @@ PR-33 Kaggle arms (registered 14:12, same bar and read; kernel `s6e11-pr33`): **
   (.94890). If its fold_member is again ≥ +0.00003 over its non-EMA seed **and** the 2-EMA-seed mean reaches ≥ +0.0001 → 5-fold
   EMA leg(s) on Kaggle, priced in the full pool (bar +0.0001 over pool_v13b).
 | 11-18 16:31 | **PR-33 replication** (seed 1 + EMA vs `_clm_first_ep10_s1_first`; 2-seed means) | s1: EMA **.94912** / plain .94890; fold_member EMA −0.000022 vs plain −0.000063 (seed 0: +0.000036 vs −0.000017); 2-seed means: EMA **+0.000007** (solo .94955) vs plain −0.000001 (.94948) | EMA improves every single run by ~+0.00005 at fold level (replicated) but the 2-seed EMA mean is level with the plain 2-seed mean → EMA ≈ one extra seed for free, which the pool already holds (megayak/masa/gpt2s2026 + ours). **PR-33 FAIL** (bar +0.0001). Keep `--ema 0.9998` as the default for any future LM leg (free variance reduction) |
+| 11-18 16:40 | **PR-33 arms b/c** (Kaggle; EMA + ep14 / EMA + lr 3e-4) | solo **0.94820 / 0.94808** (EMA ep10 .94905) | **FAIL**: longer or faster fitting still overfits on real data, EMA or not; ep10 lr 2e-4 stays the recipe |
+
+**PR-34 (11-18 16:45, before the number): 5-fold EMA compact label-first LM leg** (arm-B recipe + `--ema 0.9998`, K=4 val/test;
+Kaggle `s6e11-clm5f-ema`, GPU0 folds 1-3, GPU1 folds 4-5; ~5.5 h, idle quota). The strongest own LM recipe measured
+(fold-level +0.00005 over PR-29's recipe, replicated on 2 seeds). **Bar:** pool_v13b + leg ≥ +0.0001 → submit. Honest
+expectation: PR-29's leg added +0.000006, so +0.00001…+0.00004 → FAIL; built because the quota is idle and the leg is the best
+own LM file for any finals rebuild. Prior 5%.
