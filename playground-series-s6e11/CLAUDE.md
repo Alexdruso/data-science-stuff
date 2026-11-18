@@ -1092,3 +1092,13 @@ lr 2e-4, bs 64, 25% neg, K=4, fold 1, seed 0 → paired with `_clm_first_ep10_fi
 0.3` (Kaggle `s6e11-pr31`). **Bar:** solo ≥ .94948 (+0.0005) **or** fold_member ≥ +0.0001 → 5-fold leg (+ test) on Kaggle,
 priced in the full pool (submit at ≥ +0.0001 over pool_v13b). Expectation from the sim: solo +0.001…+0.0016; pool part
 uncertain (masa/megayak/gpt2s2026 are dropout-0.1 fits whose shared error a dropout-0.2 LM partly escapes). Prior 30%.
+| 11-18 10:42 | SIM-6 epochs 6 (local) | corr **.97489**, AUC .94952, shared cov .211/.196 | +.0027 corr: in the sim world the ep10 recipe overfits (regularisation direction consistent with dropout 0.2). Caveat: on real data ep10 beat ep5 (short format, 11-03) → PR-31 decides whether the sim's direction transfers |
+| 11-18 11:50 | **PR-31 real port of dropout** (Kaggle, fold 1, arm-B recipe, seed 0) | dropout 0.2 **0.94823** / 0.3 **0.94818** vs arm B (0.1) 0.94898 | fold_member −0.000013 / −0.000059 (arm B −0.000017) → **FAIL**. The sim's direction (more regularisation → closer to Bayes) **reverses on real data**: the SIM-1 generator (a student-recipe LM fit on 147k rows) is smoother than the real one (GReaT fit on 20k orig rows; SIM-5: seed-specific idiosyncrasy), so SIM-1 is not a valid lab for recipe search. Remaining local sim arms (dropout .4, dropout .2 + EMA) cancelled |
+
+**SIM-7 (11-18 11:55, before any number): is the SIM-4 world a valid recipe lab?** SIM-4's generator was fit on the 20k orig
+rows (like the real one). Validity test = does it reproduce the real-data sign of PR-31? Arms on `data/sim4`, fold 1, arm-B
+recipe: dropout 0.2 vs the existing sim4 student (`_clm_sim4_first_ep10_first`, dropout 0.1) + a seed-1 reference. Read with
+`sim_rank.py sim4` (corr with the sim4 Bayes LLR). **Valid** if dropout 0.2 lowers corr by ≥ .001 (real: −0.0008 AUC); then
+recipe search moves to sim4 (dropout 0.05, epochs 14, lr 3e-4). Invalid → no sim lab for recipes; close the axis.
+In parallel, **PR-32 (real, local GPU): dropout 0.05** (arm-B recipe otherwise, fold 1, seed 0). Bar as PR-31 (solo ≥ .94948
+or fold_member ≥ +0.0001). Prior 8%.
