@@ -1059,3 +1059,24 @@ fold_member ≥ +0.0001. Expectation 0…+0.0003 solo. Prior 7%.
      tokenisations; score log P(x|y) as a logsumexp over the 2-3 most likely tokenisations of each numeric value.
   5. 10-fold LM leg: each model sees 90% of the positives (+12.5%; −0.0013 per halving ⇒ ~+0.0002 solo on the test side).
 | 11-17 21:58 | S12-2 student **killed by the user at step 32000/35420** (90%), before scoring | — | no read. A checkpoint `results/_clm_s122_pseudo_first/f1_ckpt.pt` may allow a resume: re-run the same `clm_leg.py ... --pseudo_test results/_lmord_f1_test.npy --tag _s122_pseudo` command (same seed → same pseudo labels) |
+
+## Day 13 (2026-11-18)
+- Session 08:20 → 22:00. PC had rebooted again (uptime 4 min at 08:21). S12-2 student resumed from its epoch-9
+  checkpoint (`logs/s122_student_resume.log`).
+- **SIM instrument calibration** (no new run; sim fold 1, 139.8k val rows): corr(student LLR, Bayes LLR) seed 0 **.97192**,
+  seed 1 **.97239**, 2-seed avg **.97606** (AUC .94827/.94853/.94907). Residual var after a linear fit to Bayes: .2866 /
+  .2851, of which **.2028 is shared between seeds (71%)**; row-bootstrap sd of a paired corr difference **.00012**, seed
+  spread ≈ .0005. The corr metric separates seeds by sign where AUC on ~2.3k positives cannot (e.g. the SIM-3 anyU student:
+  AUC .94857 > both seeds but corr .97069 < both).
+
+**SIM-6 (11-18 09:00, registered before any number): LM recipe search in the sim world on the low-noise metric.** Every LM
+recipe choice here (ep10, lr 2e-4, dropout 0.1, wd 0, 25% negatives, equal row weights) was picked on fold-1 AUC (seed noise
+~1e-4, gaps of interest ~1e-4) or copied. In `data/sim` the Bayes LLR is known, so a variant can be ranked by corr(student,
+Bayes) over all 140k val rows. Arms (arm-B recipe + one change each, fold 1, `S6E11_DATA=sim`, `--no_test`; new
+`clm_leg.py` flags `--wd --dropout --ema --pos_w`): wd 0.1; dropout 0.2; dropout 0.0; EMA 0.9998; pos_w 3; epochs 6;
+epochs 14; lr 1e-4; neg_frac 0.5. Read per arm: corr, AUC, and the residual covariance shared with seed 0 (a variant that
+only lowers its own variance is what the pool already gets from averaging; the pool can use only a lower *shared* part).
+**Bar:** corr ≥ .97215 (seed mean) + .0015 (≈ 5 seed-sd) **and** shared cov ≤ .2028 − .01 → port the arm to real data
+(fold-1 arm-B variant, `fold_member_eval.py` ≥ +0.0001 → 5-fold leg on Kaggle). Expectation: most arms within ±.001;
+EMA / dropout move corr through variance only (shared cov unchanged); pos_w and wd are the ones that could change the
+bias. Prior 15% that any arm clears both parts.

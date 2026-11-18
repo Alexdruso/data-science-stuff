@@ -99,9 +99,10 @@ class Table:
         return cur.contiguous(), tgt, labq
 
 
-def build_model(name: str, tb: Table) -> torch.nn.Module:
+def build_model(name: str, tb: Table, dropout: float | None = None) -> torch.nn.Module:
     """Pretrained GPT-2 body with a compact embedding table initialised from the GPT-2 rows."""
-    model = AutoModelForCausalLM.from_pretrained(name, torch_dtype=torch.float32)
+    kw = {} if dropout is None else {"resid_pdrop": dropout, "embd_pdrop": dropout, "attn_pdrop": dropout}
+    model = AutoModelForCausalLM.from_pretrained(name, torch_dtype=torch.float32, **kw)
     w = model.transformer.wte.weight.data
     emb = torch.nn.Embedding(tb.NTOK, w.shape[1])
     with torch.no_grad():
@@ -148,13 +149,16 @@ def length_batches(lens: np.ndarray, rows: np.ndarray, bs: int, rs: np.random.Ra
 
 def fit(model: torch.nn.Module, tb: Table, rows: np.ndarray, y_dev: torch.Tensor, mode: str,
         epochs: int, lr: float, bs: int, seed: int, ckpt: Path | None = None,
-        resample: tuple[np.ndarray, np.ndarray, float] | None = None) -> None:
+        resample: tuple[np.ndarray, np.ndarray, float] | None = None, wd: float = 0.0,
+        ema: float = 0.0, pos_w: float = 1.0) -> None:
     """Fit; with `ckpt` the state is saved after every epoch and a rerun resumes from it.
 
     `resample=(pos_rows, neg_rows, frac)` draws a fresh `frac` of the negatives every epoch (same step count as a
     fixed subsample of `rows`), so the fit sees all negatives instead of one subsample ten times.
     """
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
+    params = [p for p in model.parameters()]
+    shadow = [p.detach().clone() for p in params] if ema > 0 else None
     scaler = torch.amp.GradScaler()
     per = len(rows) // bs
     total = per * epochs
@@ -165,6 +169,9 @@ def fit(model: torch.nn.Module, tb: Table, rows: np.ndarray, y_dev: torch.Tensor
         opt.load_state_dict(st["opt"])
         scaler.load_state_dict(st["scaler"])
         start = int(st["epoch"]) + 1
+        if shadow is not None and "ema" in st:
+            for d, v in zip(shadow, st["ema"]):
+                d.copy_(v)
         print(f"  resumed after epoch {start}", flush=True)
     model.train()
     t0, run, step = time.time(), 0.0, start * per
@@ -183,13 +190,22 @@ def fit(model: torch.nn.Module, tb: Table, rows: np.ndarray, y_dev: torch.Tensor
             idx = bt[s]
             x, tgt, _ = tb.assemble(idx, y_dev[idx], field_perm(bs, tb.NC, mode, gen))
             lg = logits(model, tb, x)
-            loss = F.cross_entropy(lg.view(-1, lg.shape[-1]), tgt.reshape(-1), ignore_index=-100)
+            if pos_w != 1.0:  # SIM-6: up-weight every token of the positive rows
+                tl = F.cross_entropy(lg.view(-1, lg.shape[-1]), tgt.reshape(-1), ignore_index=-100,
+                                     reduction="none").view(tgt.shape)
+                rw = torch.where(y_dev[idx] == 1, pos_w, 1.0)[:, None] * (tgt >= 0)
+                loss = (tl * rw).sum() / rw.sum()
+            else:
+                loss = F.cross_entropy(lg.view(-1, lg.shape[-1]), tgt.reshape(-1), ignore_index=-100)
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             scaler.step(opt)
             scaler.update()
             opt.zero_grad(set_to_none=True)
+            if shadow is not None:
+                with torch.no_grad():
+                    torch._foreach_lerp_(shadow, [p.detach() for p in params], 1.0 - ema)
             run += loss.item() if (step + 1) % 50 == 0 else 0.0
             step += 1
             if step % 2000 == 0:
@@ -200,9 +216,15 @@ def fit(model: torch.nn.Module, tb: Table, rows: np.ndarray, y_dev: torch.Tensor
         if ckpt is not None:
             tmp = ckpt.with_suffix(".tmp")
             torch.save({"model": model.state_dict(), "opt": opt.state_dict(),
-                        "scaler": scaler.state_dict(), "epoch": ep}, tmp)
+                        "scaler": scaler.state_dict(), "epoch": ep,
+                        **({"ema": shadow} if shadow is not None else {})}, tmp)
             tmp.replace(ckpt)
-    del opt, scaler
+    if shadow is not None:  # score with the averaged weights
+        with torch.no_grad():
+            for p, v in zip(params, shadow):
+                p.copy_(v)
+        print(f"  EMA weights ({ema}) loaded", flush=True)
+    del opt, scaler, shadow
 
 
 @torch.no_grad()
@@ -269,6 +291,10 @@ def main() -> None:
                     help="S12-2: npy of teacher log-odds on the test rows (test id order, teacher fit without this fold); "
                          "labels drawn once from them (prevalence-matched), positives + neg_frac of negatives added")
     ap.add_argument("--init_pt", default="", help="SIM-5: start the fit from this state_dict (same table)")
+    ap.add_argument("--wd", type=float, default=0.0, help="SIM-6: AdamW weight decay")
+    ap.add_argument("--dropout", type=float, default=None, help="SIM-6: resid/embd/attn dropout (GPT-2 default 0.1)")
+    ap.add_argument("--ema", type=float, default=0.0, help="SIM-6: score with an EMA of the weights (decay per step)")
+    ap.add_argument("--pos_w", type=float, default=1.0, help="SIM-6: loss weight of the positive rows' tokens")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     reads = READS if a.label == "any" else (a.label,)
@@ -350,7 +376,7 @@ def main() -> None:
         # the fit sees neg_frac of the negatives: every read's label head is off by log(neg_frac)
         prior_fix = np.log(a.neg_frac / a.pos_frac)
         torch.manual_seed(1000 + k + a.seed)
-        model = build_model(a.model, tb)
+        model = build_model(a.model, tb, a.dropout)
         if a.init_pt:
             model.load_state_dict(torch.load(a.init_pt, map_location=DEV))
             print(f"  init from {a.init_pt}", flush=True)
@@ -373,7 +399,7 @@ def main() -> None:
             assert a.pos_frac == 1 and not (a.unlab_val or a.unlab_test > 0)
             rsm = (tr_idx[y[tr_idx] == 1], tr_idx[y[tr_idx] == 0], a.neg_frac)
         fit(model, tb, fit_idx, y_dev, a.label, a.epochs, a.lr, a.bs, 1000 + k + a.seed, mdir / f"f{k}_ckpt.pt",
-            resample=rsm)
+            resample=rsm, wd=a.wd, ema=a.ema, pos_w=a.pos_w)
         torch.save(model.state_dict(), mdir / f"f{k}_model.pt")
         (mdir / f"f{k}_ckpt.pt").unlink(missing_ok=True)
         y_dev[:ntr] = torch.as_tensor(y, device=DEV)
