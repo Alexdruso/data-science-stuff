@@ -1267,3 +1267,24 @@ usable information here; prior 5%.
 - 20:10 hand-off addendum: PR-42 closed (all doses). Session total: 9 pre-registered own levers + 1 harvest, all null; finals #1 stays
   pool_v13b (verified). Untested classes that remain: none with a mechanism the SIMs leave room for. The private LB among honest
   teams sits at the shared-estimation-error frontier (SIM-2), where the finals choice is risk-driven (no wide stacks, 5-fold test files).
+
+## Day 15 (2026-11-20)
+- Session 08:59 → 22:00. PC had rebooted overnight again (uptime 29 min at 08:59). LB top 0.96052 (probing; honest public
+  nested CV ≈ .9526, e.g. dhananjayk2609 Part 3 .95259, mathsonchain .95262).
+- New public fact (wenimohamed "39,149 zero-fraud rows", 11-19): **structural zero-fraud zones**. Z1 `merchant_risk_score < 13.1`
+  (12,736 train rows, 0 frauds); Z2 `velocity ≤ 4.1 & mrs ≤ 20`; Z3 all 8 risk flags clear & `velocity ≤ 4.1 & mrs < 34.8`;
+  Z4 clear & `velocity ≤ 6 & mrs ≤ 25`. Union 39,149 train rows, 0 frauds (pool_v13b expects 4.9). The original data has 3
+  frauds in Z1∪Z2 (1,290 rows) → a generator artefact (top-k truncation of the fraud branch), not a rule of the source data.
+  Lesson 15 checked the original's rules, not the *synthetic* support; add "min/max of each numeric among positives vs
+  negatives" to the day-1 screen.
+| 11-20 09:20 | **zone floor on pool_v13b** (`src/zone_floor.py`, rows in zones ranked below all others) | in-sample (public edges, all 4 zones) **+0.000054** | `src/zone_nested.py` (edge = min mrs among the training folds' positives in the zone, refit per fold, 3 fold seeds): **Z1 +0.000031 (15/15 folds up), Z1+Z3 +0.000046 (15/15), all four +0.000004 / −0.000135 / −0.000114** (Z2/Z4 edges sit on val positives). Stacker-feature version (LR on logit + zone dummies) +0.000000 (log loss does not reward the floor). → Z1+Z3 floor adopted as a finals post-process: `submissions/pool_v13b_z13.csv` (edges 13.1 / 34.8 on full train; 15,312 test rows = 5.1%) |
+| 11-20 09:25 | nested zero-cell miner (`src/zero_mine.py`: 1-D and 2-D cells with 0 positives and pool-expected ≥ 8, refit per fold); integer-part (first-token) cells with 0 positives | no cell anywhere reaches pool-E ≥ 8; integer-part zero cells top out at E ≈ 3 (chance at this many tests) | the zones are the only large truncation zeros visible in ≤ 2-D marginals |
+| 11-20 09:35 | generalised zones, nested: (a) decision-tree pure-negative leaves (msl 500, d 6/10); (b) Pareto front of positives in (velocity, mrs), per flag stratum (none / clean / n_flags), margins 0…(2, 4) (`src/zone_pareto.py`, 3 fold seeds) | (a) d6 +0.000016 (157 rows), d10 **−0.0084** (175 val positives in "pure" leaves); (b) every variant ≤ +0.000009, mostly −0.0001…−0.0012 | **FAIL**: empirical support edges sit on held-out positives; only the coarse Z1/Z3 edges are hard. Exact-value / decimal / last-digit cells: min z −2.25 over all (pool calibrated at value level, no further zeros) |
+| 11-20 09:40 | harvest 48 (kernels since 11-19 20:00; `nb/ko48`): wenimohamed BPE/RealMLP/TabM pack (`ext/ds48/weni`, 7 members .9437-.9509), malyshev/goodpjw/sriram ladders (test-only), muhakabartay own-models and FinTFM, dhananjay Part 3 wide stack (nested .95259), mathsonchain report (mean of 2 wide stacks .95262 + zones) | — | weni pack with megayak `pool_add_dir ext/ds23 ext/ds48/weni` +0.000039 = megayak alone → **+0.000000**, null |
+
+**PR-43 (11-20 09:55, before the number): 10-fold own LM leg** (11-17 queue item 5, never run). PR-34's recipe exactly
+(`--label first --epochs 10 --ema 0.9998 --k_val 4 --k_test 4`), but `StratifiedKFold(10, seed 42)`: each model sees 90% of
+the positives instead of 80% (+12.5%; task is positive-limited, ≈ −0.0013 per halving). Kaggle `s6e11-clm10f-a` (folds 1-5)
+and `-b` (6-10), 2×T4 each, using this week's leftover GPU quota (resets 11-21). **Bar:** `pool_add_dir ext/ds23 <10f leg>`
+≥ +0.000139 (megayak alone +0.000039, i.e. the leg adds ≥ +0.0001); also report it as a *replacement* for own_ema5f. Expectation:
+solo ≈ .9503 (+0.0002 over PR-34's .95013), pool +0.00001…+0.00003 (lesson 7: improved legs are absorbed). Prior 5%.
