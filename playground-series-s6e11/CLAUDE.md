@@ -1370,3 +1370,8 @@ training length / regularisation / input set **across families** and price every
 4. Kaggle GPU (quota back Sat): the compact LM **under**-trained (ep1-2 at lr 2e-4) and over-trained (ep20+) 5-fold legs —
    priced in the pool, not solo (ep20 was priced on v7 only).
 5. Harvest ≤ 2×/day; finals stay v15_nz + hedge unless a pool beats it by ≥ +0.00005 with a paired bootstrap P > .95.
+
+**PR-48 (11-20 19:37, before the number): trees overfit on purpose.** XGB on raw columns (categoricals native), depth 10,
+lr 0.05, 1500 rounds, **no early stopping**, min_child_weight 1, subsample/colsample .8 (`src/overfit_trees.py`, 5-fold,
+test = fold mean). Day 1 rejected deep trees on solo AUC (d6 .9468 < d2); they were never priced in the pool. **Bar:**
+on v15_nz ≥ +0.0001 (seed_check, seeds 7/13/99). Expectation: solo ~.940; pool +0…+0.00003. Prior 8%.
