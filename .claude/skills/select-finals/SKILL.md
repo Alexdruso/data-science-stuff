@@ -23,7 +23,12 @@ pick (0.97119) fell to the **worst** private transfer (0.97033), while the CV-ve
    split. Its public edge is in-sample; discount it.
 3. **Pick two diverse finals**, not the two shiniest numbers — e.g. the stack/ensemble plus a
    structurally different runner-up (a GBDT stack vs an LR stack, or best single model). Two
-   near-identical regenerations waste the second slot's hedge value.
+   near-identical regenerations waste the second slot's hedge value. Price the hedge: Kaggle
+   scores the better of the two, so B adds `E[max(A,B)] − E[A] = σφ(δ/σ) − δΦ(−δ/σ)`, where
+   δ = OOF(A) − OOF(B) and σ = the paired-bootstrap sd of the OOF difference scaled to the
+   private size (× √(n_train / n_private)). s6e11: a same-OOF pool built from a different member
+   set was worth +0.000023; LB-style ladder steps and near-copies were worth ≤ +0.000001.
+   (`playground-series-s6e11/src/hedge_value.py`.)
 4. **If forced to a single pick, prefer the ensemble/stack** over the best single model at a CV
    tie — it averages out per-model error and is the safer private-LB bet.
 5. **Accept leaving a prettier public number on the table.** A ~0.0001 public sacrifice for a
