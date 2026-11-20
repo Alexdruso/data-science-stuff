@@ -28,25 +28,26 @@ def run(epochs: int, seed: int) -> None:
         return codes.astype("int32"), b.map(look).fillna(-1).astype("int32")
 
     new = []
-    for c in num:
+    RAW = os.environ.get("RAW") == "1"
+    for c in ([] if RAW else num):
         tr[c + "_int"], te[c + "_int"] = coded(np.floor(tr[c]), np.floor(te[c])); new.append(c + "_int")
-    for c in dec:
+    for c in ([] if RAW else dec):
         tr[c + "_cents"], te[c + "_cents"] = coded((tr[c] * 100).round() % 100, (te[c] * 100).round() % 100)
         new.append(c + "_cents")
-    for c, nb in [("merchant_risk_score", 7), ("hours_since_last_txn", 500), ("hours_since_last_txn", 1000)]:
+    for c, nb in [] if RAW else [("merchant_risk_score", 7), ("hours_since_last_txn", 500), ("hours_since_last_txn", 1000)]:
         kb = KBinsDiscretizer(n_bins=nb, encode="ordinal", strategy="quantile", subsample=None)
         n = f"{c}_q{nb}"
         tr[n] = kb.fit_transform(tr[[c]]).ravel().astype("int32"); te[n] = kb.transform(te[[c]]).ravel().astype("int32")
         new.append(n)
     crosses = []
-    for cols in [("merchant_category", "card_type", "txn_count_last_24h"), ("merchant_category", "customer_age")]:
+    for cols in [] if RAW else [("merchant_category", "card_type", "txn_count_last_24h"), ("merchant_category", "customer_age")]:
         n = "x_" + "_".join(cols)
         j = lambda d: d[list(cols)].astype(str).agg("_".join, axis=1)  # noqa: E731
         tr[n], te[n] = coded(j(tr), j(te)); new.append(n); crosses.append(n)
     for n in new:
         tr[n] = tr[n].astype("category"); te[n] = te[n].astype("category")
     cats = cat + new
-    te_src = crosses + ["hours_since_last_txn"]
+    te_src = [] if RAW else crosses + ["hours_since_last_txn"]
     te_names = [c + "_te" for c in te_src]
     P = dict(verbosity=0, val_metric_name="1-auc_ovr", n_ens=8, n_epochs=epochs, stop_epoch=epochs, batch_size=288,
              use_early_stopping=False, lr=0.053, wd=0.018, sq_mom=0.988, lr_sched="flat_anneal", wd_sched="cos_log_15",
@@ -56,13 +57,17 @@ def run(epochs: int, seed: int) -> None:
              bias_init_mode="neg-uniform-dynamic-2",
              tfms=["one_hot", "median_center", "robust_scale", "smooth_clip", "embedding", "l2_normalize"],
              random_state=seed)
+    import json
+    P.update(json.loads(os.environ.get("OVR", "{}")))
+    TAG = os.environ.get("TAG", "")
     oof, test = np.zeros(len(tr)), np.zeros(len(te))
     for f, (a, b) in enumerate(folds):
         t = time.time()
         Xa, Xb, Xt = tr.iloc[a].copy(), tr.iloc[b].copy(), te.copy()
-        enc = TargetEncoder(cv=5, smooth="auto", shuffle=True, random_state=seed)
-        Xa[te_names] = enc.fit_transform(Xa[te_src], y[a])
-        Xb[te_names] = enc.transform(Xb[te_src]); Xt[te_names] = enc.transform(Xt[te_src])
+        if te_src:
+            enc = TargetEncoder(cv=5, smooth="auto", shuffle=True, random_state=seed)
+            Xa[te_names] = enc.fit_transform(Xa[te_src], y[a])
+            Xb[te_names] = enc.transform(Xb[te_src]); Xt[te_names] = enc.transform(Xt[te_src])
         model = RealMLP_TD_Classifier(**P)
         with redirect_stdout(io.StringIO()):
             model.fit(Xa, y[a], Xb, y[b], cat_col_names=cats)  # val set only reported, never used (no early stop)
@@ -71,8 +76,8 @@ def run(epochs: int, seed: int) -> None:
         del model; gc.collect(); torch.cuda.empty_cache()
     print(f"ep{epochs} s{seed}: OOF AUC {roc_auc_score(y, oof):.6f}", flush=True)
     OUT = os.environ.get("OUT", "/kaggle/working")
-    np.save(f"{OUT}/rmlp_ep{epochs}_s{seed}_oof.npy", oof); OUT = os.environ.get("OUT", "/kaggle/working")
-    np.save(f"{OUT}/rmlp_ep{epochs}_s{seed}_test.npy", test)
+    np.save(f"{OUT}/rmlp_ep{epochs}{TAG}_s{seed}_oof.npy", oof); OUT = os.environ.get("OUT", "/kaggle/working")
+    np.save(f"{OUT}/rmlp_ep{epochs}{TAG}_s{seed}_test.npy", test)
 
 
 if __name__ == "__main__":

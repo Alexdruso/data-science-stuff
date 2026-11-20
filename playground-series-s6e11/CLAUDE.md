@@ -1376,3 +1376,8 @@ lr 0.05, 1500 rounds, **no early stopping**, min_child_weight 1, subsample/colsa
 test = fold mean). Day 1 rejected deep trees on solo AUC (d6 .9468 < d2); they were never priced in the pool. **Bar:**
 on v15_nz ≥ +0.0001 (seed_check, seeds 7/13/99). Expectation: solo ~.940; pool +0…+0.00003. Prior 8%.
 | 11-20 19:47 | **PR-48 XGB depth 10, 1500 rounds, no ES** (raw columns) | OOF **0.93357** | on v15_nz **−0.000011** → **FAIL**: an overfit tree is not a different kind (the d14 arm is skipped). The RealMLP gain is specific to the MLP's own inductive bias, not to overfitting as such |
+
+**PR-49 (11-20 19:55, before the number): RealMLP axes at ep4.** Arms (seed 100, each vs ep4 s100 = +0.000058 on v13b_nz):
+`_nols` label smoothing 0; `_lr2` lr ×2; `_wide` hidden [1024,512,256]; `_ens1` n_ens 1; `_raw` raw columns only (no int/cents
+categories, quantile bins or TEs). **Bar:** an arm on v15_nz ≥ +0.0001, or on v13b_nz ≥ +0.0001 (i.e. a better replacement
+for mlp4). Expectation: one arm ±0.00003 around ep4; `_raw` most different. Prior 10%.
