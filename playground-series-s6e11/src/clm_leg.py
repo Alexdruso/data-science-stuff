@@ -150,7 +150,7 @@ def length_batches(lens: np.ndarray, rows: np.ndarray, bs: int, rs: np.random.Ra
 def fit(model: torch.nn.Module, tb: Table, rows: np.ndarray, y_dev: torch.Tensor, mode: str,
         epochs: int, lr: float, bs: int, seed: int, ckpt: Path | None = None,
         resample: tuple[np.ndarray, np.ndarray, float] | None = None, wd: float = 0.0,
-        ema: float = 0.0, pos_w: float = 1.0) -> None:
+        ema: float = 0.0, pos_w: float = 1.0, mix: float = 0.0) -> None:
     """Fit; with `ckpt` the state is saved after every epoch and a rerun resumes from it.
 
     `resample=(pos_rows, neg_rows, frac)` draws a fresh `frac` of the negatives every epoch (same step count as a
@@ -188,14 +188,35 @@ def fit(model: torch.nn.Module, tb: Table, rows: np.ndarray, y_dev: torch.Tensor
             for grp in opt.param_groups:
                 grp["lr"] = lr * min(1.0, (step + 1) / 200) * max(0.0, 1 - step / total)
             idx = bt[s]
-            x, tgt, _ = tb.assemble(idx, y_dev[idx], field_perm(bs, tb.NC, mode, gen))
-            lg = logits(model, tb, x)
-            if pos_w != 1.0:  # SIM-6: up-weight every token of the positive rows
+            lab_b = y_dev[idx]
+            perm_b = field_perm(bs, tb.NC, mode, gen)
+            if mix > 0 and bool((lab_b < 0).any()):  # PR-42: exact mixture likelihood for unlabeled rows (label first)
+                unl = lab_b < 0
+                x, tgt, _ = tb.assemble(idx, lab_b.clamp_min(0), perm_b)
+                xu, tu, _ = tb.assemble(idx[unl], torch.ones(int(unl.sum()), dtype=torch.long, device=DEV), perm_b[unl])
+                lg = logits(model, tb, x)
+                tl = F.cross_entropy(lg.view(-1, lg.shape[-1]), tgt.reshape(-1), ignore_index=-100,
+                                     reduction="none").view(tgt.shape)
+                lgu = logits(model, tb, xu)
+                tlu = F.cross_entropy(lgu.view(-1, lgu.shape[-1]), tu.reshape(-1), ignore_index=-100,
+                                      reduction="none").view(tu.shape)
+                ll0 = -tl[unl].sum(1)
+                ll1 = -tlu.sum(1)
+                ll0 = ll0 + mix  # test rows come from the true prior: undo the negative subsampling in the y=0 term
+                nll_u = -torch.logsumexp(torch.stack([ll0, ll1]), 0)
+                ntok = (tgt >= 0).sum()
+                loss = (tl[~unl].sum() + nll_u.sum()) / ntok
+                del xu, tu, lgu, tlu
+            elif pos_w != 1.0:
+                x, tgt, _ = tb.assemble(idx, lab_b, perm_b)
+                lg = logits(model, tb, x)  # SIM-6: up-weight every token of the positive rows
                 tl = F.cross_entropy(lg.view(-1, lg.shape[-1]), tgt.reshape(-1), ignore_index=-100,
                                      reduction="none").view(tgt.shape)
                 rw = torch.where(y_dev[idx] == 1, pos_w, 1.0)[:, None] * (tgt >= 0)
                 loss = (tl * rw).sum() / rw.sum()
             else:
+                x, tgt, _ = tb.assemble(idx, lab_b, perm_b)
+                lg = logits(model, tb, x)
                 loss = F.cross_entropy(lg.view(-1, lg.shape[-1]), tgt.reshape(-1), ignore_index=-100)
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
@@ -306,6 +327,9 @@ def main() -> None:
     ap.add_argument("--score_pt", default="", help="PR-36: only score fold val with this saved model (no fit)")
     ap.add_argument("--temp", type=float, default=1.0, help="PR-36: scoring temperature")
     ap.add_argument("--topk", type=int, default=0, help="PR-36: scoring top-k truncation over value tokens + END")
+    ap.add_argument("--mix_test", type=float, default=0.0,
+                    help="PR-42 (label first): add this fraction of the test rows unlabeled, trained by the exact mixture "
+                         "likelihood -log sum_y P(y, x) (the model's own posterior, no pseudo-labels)")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     reads = READS if a.label == "any" else (a.label,)
@@ -358,6 +382,13 @@ def main() -> None:
             y_dev[torch.as_tensor(unl, device=DEV)] = -1
             fit_idx = np.concatenate([fit_idx, unl])
             print(f"  + {len(unl)} unlabeled rows (val + test)", flush=True)
+        if a.mix_test > 0:
+            assert a.label == "first"
+            te_rows = np.arange(ntr, ntr + nte)
+            mt = te_rows[rng.random(nte) < a.mix_test]
+            y_dev[torch.as_tensor(mt, device=DEV)] = -1
+            fit_idx = np.concatenate([fit_idx, mt])
+            print(f"  + {len(mt)} unlabeled test rows (mixture likelihood)", flush=True)
         if a.orig_pos_rep:
             oy = og[TARGET].cast(pl.Int64).to_numpy()
             og_idx = np.arange(ntr + nte, ntr + nte + len(og))
@@ -385,7 +416,7 @@ def main() -> None:
             keep = np.zeros(0, bool)
             print(f"  orig-only fit: {len(fit_idx)} rows, {int(oy.sum())} positives", flush=True)
         # the fit sees neg_frac of the negatives: every read's label head is off by log(neg_frac)
-        prior_fix = np.log(a.neg_frac / a.pos_frac)
+        prior_fix = np.log(a.neg_frac / max(a.pos_frac, 1e-9))
         torch.manual_seed(1000 + k + a.seed)
         model = build_model(a.model, tb, a.dropout)
         if a.init_pt:
@@ -418,7 +449,7 @@ def main() -> None:
             assert a.pos_frac == 1 and not (a.unlab_val or a.unlab_test > 0)
             rsm = (tr_idx[y[tr_idx] == 1], tr_idx[y[tr_idx] == 0], a.neg_frac)
         fit(model, tb, fit_idx, y_dev, a.label, a.epochs, a.lr, a.bs, 1000 + k + a.seed, mdir / f"f{k}_ckpt.pt",
-            resample=rsm, wd=a.wd, ema=a.ema, pos_w=a.pos_w)
+            resample=rsm, wd=a.wd, ema=a.ema, pos_w=a.pos_w, mix=-float(np.log(a.neg_frac)) if a.mix_test > 0 else 0.0)
         torch.save(model.state_dict(), mdir / f"f{k}_model.pt")
         (mdir / f"f{k}_ckpt.pt").unlink(missing_ok=True)
         y_dev[:ntr] = torch.as_tensor(y, device=DEV)

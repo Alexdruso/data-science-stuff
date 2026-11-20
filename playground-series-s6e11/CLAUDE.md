@@ -1180,3 +1180,90 @@ sharper students (PR-31/32); PR-16 fed rank features to an LR, this changes the 
 the T 1 untruncated read of the same model. Expectation: 11-05 temperature scaling of the short-format LM lost pool gain as T
 fell; truncation is new. Prior 7%.
 | 11-18 21:22 | **PR-36 generator-rule scoring** (EMA f1 model, K=4, top-k 50 renormalised, floor −14; Kaggle) | T 0.7 **0.89696** / T 1.0 **0.87322** vs untruncated 0.94905 | fold_member −0.000083 / −0.000024 → **FAIL**. The student puts too many true tokens outside its own top 50 (PR-16: 0.58/row), so hard zeros become large spurious LLR jumps; the generator's truncation cannot be emulated by a student whose ranks only loosely match its own (same lesson as PR-16). Scoring-time sharpness closed |
+
+## Day 14 (2026-11-19)
+- Session 09:20 → 22:00. PC had rebooted overnight (uptime 24 min at 09:21); the local seed-1 EMA finish script died after
+  fold 5 val (f5/f1 test missing) → `logs/ema_s1_finish2.sh` scores them.
+| 11-19 09:40 | **PR-34 5-fold EMA compact label-first LM** (Kaggle `s6e11-clm5f-ema`; `ext/own_ema5f/ema5f`) | OOF **0.95013** (folds .94907/.94972/.95573/.95070/.94580) | `pool_add_dir ext/ds23 ext/own_ema5f` **+0.000040** vs megayak alone +0.000039 → the leg adds **+0.000001** → **FAIL** (bar +0.0001), as expected from the fold reads |
+
+| 11-19 09:35 | harvest 47 (kernels since 11-18 19:00: megayak per-value digit-TE shallow-tree stack re-run (3 new), yekenot TabM pytabkit .94900, davutkursun "one model, no public inputs" GLM/XGB-GLM/bag .9496-.9507; `ext/ko47`, `ext/ko47_conv`) | — | 8 new incl. megayak **+0.000054** (megayak alone +0.000039) → +0.000015, null. alexchilton 0.9548 / goodpjw 0.95504 / asteriospanoras 0.95496 = LB-board submission blends (no OOF) |
+
+**PR-37 (11-19 09:55, before the number): low-rank class difference** (`src/lora_diff.py`). Every LM here fits P(x|1)
+with the full network from 9.35k positives; SIM-2 says the remaining error is estimation error shared by all such fits.
+Structural prior: P1 = P0 + a rank-r LoRA deviation. P0 = the fold-1 EMA label-first model read with the y=0 prefix;
+the adapter is fitted on the fold-train positives only (still fed the y=0 prefix), epoch picked on 10% held-out positives
+(generative LL, no val labels). Score log P1 − log P0, K=4. Arms r 4 and r 16 (alpha 8, all four Conv1D per block, lr 1e-3).
+**Bar:** fold_member ≥ +0.0001 (alone or joint with the EMA model's own LLR) → 5-fold leg. Expectation: solo below the joint
+LLR (.94905), absorbed unless the rank restriction removes part of the shared error; real data so far rewarded *less*
+regularisation (PR-31/32), which argues against. Prior 6%.
+| 11-19 09:50 | **pool_v14c** = v13b sources + every bank pooled since 11-16 (own_clm5f, own_ema5f, ds41, ds42_conv, ko36(+conv), ko42_conv, ko43_conv, ds44, ko47(+conv)), C .01 | OOF **0.952722** (v13b .952713) | +0.000009 → below the +0.0001 bar; not submitted. Accumulating ~40 null members sums to null too |
+| 11-19 10:12 | **PR-37 low-rank class difference** (Kaggle; base = `_clm_ema_first` f1 model, LoRA on fold-train positives with the y=0 prefix) | r16 **0.94886** (best ep 1 of 20), r4 0.94796 (ep 2); held-out positive LL −72.47 (P0) → −69.10 after 1 epoch, then falls every epoch (overfits from ep 2 at lr 1e-3) | fold_member r16 **+0.000026**, r4 −0.000044 (EMA joint model +0.000036), joint −0.000097 → **FAIL** (bar +0.0001). Fact: ONE epoch of a rank-16 adapter over the y=0 conditional recovers the full joint model's solo (−0.0002); the class difference is low-rank, but coarse epoch picking at lr 1e-3 left the optimum unresolved |
+
+**PR-37b (11-19 10:15, before the number): resolve the LoRA optimum.** Same set-up, lr 2e-4 and 5e-5 (r16), r64 lr 2e-4,
+6-8 epochs, held-out LL picks the epoch. Bar as PR-37 (fold_member ≥ +0.0001). Prior 6%.
+| 11-19 10:20 | seed-1 EMA leg completed (`ext/own_ema_s1/ema_s1`, OOF 0.94987) priced with PR-34 (2-seed EMA own LM) | — | `pool_add_dir ext/ds23 ext/own_ema5f ext/own_ema_s1` **+0.000044** (megayak alone +0.000039) → +0.000005 → **FAIL**; PR-34 closed |
+| 11-19 10:30 | PR-37b local arm r16 lr 2e-4 (held-out LL plateau −69.10 at ep 4) | solo **0.94895** | fold_member −0.000037 (r16 lr 1e-3: +0.000026) → arm-to-arm noise ±6e-5; FAIL. Kaggle arms (r64 lr 2e-4, r16 lr 5e-5) pending |
+- Note on pool_v14c (11-19): its top weights are public **wide stacks** (`oof:18_wide_stack` .15, `sameer_wide` .145, `18_wide_mix` .142,
+  `am_cv_fortress` .132) whose OOF may carry in-sample meta-weight optimism; pool_v13b holds none (its "stack" names are kernel
+  names of base-model banks). For +0.000009 the risk is not worth it → v13b stays finals #1; do not adopt pools with wide stacks.
+
+**PR-38 (11-19 10:33, before the number): digit-TE trees boosted from the LM margin** (lesson 19; `dte_pilot.py --margin`).
+Arm A recipe (XGB d3, 72 fold-safe TE columns, fold 1) with base_margin = Platt(mean of own EMA 5-fold LM + megayak LM OOF
+log-odds). The trees then fit the LM's residual instead of y, a different function than the linear stack of the two.
+(S8-4 boosted from the *stack* over members, not from an LM over raw features.) Paired ref: arm A .94948 (same ES on val, as A).
+**Bar:** fold_member ≥ +0.0001 → 5-fold leg. Expectation: solo ≈ the LM+trees stack; pool gain small since the pool holds
+both families. Prior 8%.
+
+**PR-39 (11-19 10:38, before the number): clean low-rank prior = negatives-only base + positive LoRA.** PR-37's base had seen the
+fold-train positives (LAB1 prefix), so its shared layers already encode them. Here P0 = compact LM fitted on the 25% negative
+subsample only (`clm_leg.py --pos_frac 0 --ema 0.9998`, fold 1, seed 0), then `lora_diff.py` r16 (lr 2e-4, 6 ep, held-out LL
+pick). Bar: fold_member ≥ +0.0001. Expectation: solo below the joint (.94905); the prior only helps if the joint fit's
+positive-side estimation error is what the pool shares. Prior 7%.
+| 11-19 10:50 | **PR-37b Kaggle arms** (r64 lr 2e-4 best ep 4; r16 lr 5e-5 best ep 8) | solo **0.94894 / 0.94820** | fold_member −0.000061 / −0.000011 → **FAIL**; LoRA arms span −0.00006…+0.00003 = noise around the joint model's read. PR-37 closed: the low-rank class difference recovers the joint LM's information, not more |
+| 11-19 10:50 | **PR-38 digit-TE trees boosted from the LM margin** (fold 1; margin = Platt(mean of own EMA LM + megayak LM), val AUC .94947) | solo **0.94990** (138 trees; arm A .94948) | fold_member −0.000044 (arm A −0.000039) → **FAIL**. Starting from the LM margin the trees find only +0.0004 of residual in 138 rounds, which the pool's linear LM+trees combination already has |
+| 11-19 12:15 | **PR-39 negatives-only base + positive LoRA** (fold 1; base = `_clm_negonly_first` EMA fit on the 25% negatives only, 55 min; r16/r64, lr 2e-4, 6 ep) | solo **0.94615 / 0.94604** (held-out positive LL −69.87 vs −69.10 over the joint base) | fold_member −0.000078 / −0.000046 → **FAIL**. A base that never saw positives is a *worse* prior: the joint fit's shared layers carry positive information a rank-64 adapter cannot add back. The low-rank-prior axis is closed (PR-37/37b/39) |
+
+**PR-40 (11-19 12:25, before the number): marginalise column orders per class.** Every compact-LM read averages the per-order
+LLR (mean_k [l1_k − l0_k]); the likelihood of an orderless row is the order *mixture*, log mean_k P(x|y,order_k), per class
+(lesson 14's logsumexp). Same EMA f1 model, K=16 shared orders (`src/order_marg.py`). **Bar:** lse − mean fold_member ≥ +0.0001.
+Expectation: K=16 vs K=3 was null (PR-11); this changes the estimator, not K. Prior 4%.
+| 11-19 13:05 | **PR-40 per-class order marginal** (EMA f1 model, K=16 shared orders) | mean-LLR K4/8/16 .94897/.94911/.94918; lse .94892/.94908/.94916; corr(mean, lse) **.9999** | fold_member mean +0.000011 / lse −0.000057 → **FAIL**: the two estimators are the same ranking; (the 7e-5 spread between two corr-.9999 columns is the fold_member instrument's own noise) |
+
+**PR-41 (11-19 13:15, before the number): trees over the LM's per-column evidence.** OOF per-column LLR terms (24 per row, K=4,
+label-first, from the local seed-1 EMA fold models; `src/clm_colterms.py`) added to arm A's features (+ their sum) in the
+digit-TE XGB d3 (fold 1, `dte_pilot.py --terms`). The linear stack sees only the LM's total; trees can reweight and interact
+the LM's per-field evidence with the digit-TE features (the 11-18 colllr screens were monotone transforms of the sum only).
+Bar: fold_member ≥ +0.0001. Expectation: absorbed (PR-38 boosting from the LM total found +0.0004 solo, nothing in the pool).
+Prior 4%. Caveat: train-row terms come from fold models that saw fold-1 rows (standard 2nd-level leakage, mild).
+| 11-19 14:20 | **PR-41 trees over the LM's per-column evidence** (OOF terms from the seed-1 EMA fold models; sum-of-terms per fold .94890/.95029/.95554/.95014/.94584 = the LM's own reads, decomposition verified) | arm AT solo **0.94945** (174 trees; arm A .94948) | fold_member −0.000016 (arm A −0.000039) → **FAIL**. Given the 24 LM evidence terms + digit TEs, XGB d3 does not even reach the linear LM+trees stack; no non-additive structure in the LM's evidence that a tree can use. Asset kept: `results/_clm_ema_s1_first/colterms_oof.npy` |
+
+### 11-19 hand-off (14:35)
+- **No new best**; pool_v13b 0.952713 (submitted 11-16) stays finals #1. Nothing reached a bar → no submission.
+- Closed today: PR-34 + seed-1 EMA legs (2-seed own EMA LM +0.000005 over megayak), harvest 47 (+0.000015), pool_v14c
+  (everything since v13b, +0.000009; also leans on public wide stacks → rejected on risk), PR-37/37b/39 (low-rank class
+  difference: a rank-16 adapter over the y=0 conditional recovers the joint LM in one epoch, but adds nothing; a
+  negatives-only base is a worse prior, −0.003 solo), PR-38 (digit-TE trees boosted from the LM margin, +0.0004 solo over
+  the margin, absorbed), PR-40 (per-class order marginal ≡ mean LLR, corr .9999), PR-41 (trees over the LM's 24 per-column
+  evidence terms: no non-additive structure).
+- Measured facts: the class difference of the LM is low-rank and learned in ~1 epoch from 8.4k positives (held-out positive
+  LL −72.47 → −69.10); the fold_member instrument separates two corr-.9999 columns by up to 7e-5 (noise floor ≈ 0.6 × bar).
+- Tools added: `src/lora_diff.py`, `src/order_marg.py`, `src/clm_colterms.py`; `dte_pilot.py --margin/--terms`;
+  `clm_leg.py --pos_frac 0` works (negatives-only base); Kaggle `kaggle_kernels/s6e11-pr37`.
+| 11-19 14:50 | finals bookkeeping: paired row bootstrap (200×, stratified) of pool OOFs vs v13b | v11 −0.000007 (sd .000029, P>v13b .41), v12 −0.000007, **v14c +0.000010 (sd .000030, P .59)**, v10 −0.000094 (P .03) | v11 / v12 / v13b / v14c are statistically one candidate (|Δ| ≤ 0.35 sd); only v10 is separably worse. The finals choice among them is risk-driven, not score-driven → v13b (no public wide stacks, 5-fold test files) stays #1 |
+
+**PR-42 (11-19 15:05, before the number): exact mixture-likelihood semi-supervision.** Label-first compact LM (EMA arm-B recipe,
+fold 1, seed 0 → paired with `_clm_ema_first` .94905, fold_member +0.000036) + 25% of the test rows unlabeled, each trained by
+−log[P(y=1, x) + 4·P(y=0, x)] (the model's own posterior in every step; ×4 undoes the 25% negative subsample for true-prior
+rows). `clm_leg.py --mix_test 0.25`. Differs from every closed variant: PR-19/SIM-3 trained label-free rows as a separate
+*marginal* mode (no gradient through the conditionals the Storyteller reads), 11-04/S12-2 used a frozen teacher's labels.
+This is the textbook generative semi-supervised MLE whose gradient reaches P(x|1) from the ~1.25k hidden test positives.
+**Bar:** fold_member ≥ +0.0001 over `_clm_ema_first` (or solo ≥ .94955). Expectation: SIM-3 says unlabeled rows carry no
+usable information here; prior 5%.
+- PR-42 dose arms (15:15, same bar/read): Kaggle `s6e11-pr42` mix_test 1.0 (`_mix100`) and 0.5 (`_mix50`), fold 1, seed 0.
+| 11-19 16:35 | **PR-42 mixture-likelihood semi-supervision, 25% of test** (local; 75.7k unlabeled rows, fit 1.9 h at 325 rows/s) | solo **0.94918** vs paired EMA arm 0.94905 (+0.00013, inside seed spread ~.0002) | fold_member **−0.000074** (paired +0.000036) → **FAIL**. Even the exact generative EM objective adds nothing the pool can use (consistent with SIM-3). Kaggle dose arms (50% / 100%) pending |
+| 11-19 16:45 | screen: positives where the LM (own EMA 5-fold) and the digit-TE trees (megayak glm_boost) disagree most (300 each way, rank difference) | feature medians / category mixes of "LM-only" vs "trees-only" positives differ only mildly (customer_age 57.5 vs 52.5, channel Online .41 vs .31) | no artifact or segment that one family systematically misses; disagreement is row-level noise (consistent with the residual scans) |
+| 11-19 16:50 | submission sanity: `submissions/pool_v13b.csv` (submitted) vs `results/test_pool_v13b.parquet` | ids = sample_submission ids, Spearman 1.0 | finals #1 file verified |
+| 11-19 20:05 | **PR-42 dose arms** (Kaggle, fold 1, seed 0; 150k / 300k unlabeled test rows) | 50% **0.94912**, 100% **0.94831** (25% .94918; paired EMA .94905) | fold_member +0.000032 / **−0.000101** (25% −0.000074) → **FAIL**, no dose response (the full test set hurts solo −0.0007). Exact generative EM on the hidden test positives is closed; semi-supervision is now closed in every form (label-free mode, frozen-teacher soft/hard labels, own-posterior mixture likelihood) |
+- 20:10 hand-off addendum: PR-42 closed (all doses). Session total: 9 pre-registered own levers + 1 harvest, all null; finals #1 stays
+  pool_v13b (verified). Untested classes that remain: none with a mechanism the SIMs leave room for. The private LB among honest
+  teams sits at the shared-estimation-error frontier (SIM-2), where the finals choice is risk-driven (no wide stacks, 5-fold test files).

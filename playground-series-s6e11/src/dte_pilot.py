@@ -60,6 +60,9 @@ def main() -> None:
     ap.add_argument("--arms", default="A,B,C")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--margin", default="", help="PR-38: comma list of OOF log-odds npy files (train id order); "
+                    "their mean, Platt-fit on fold-train rows, is the XGB base_margin (arm M)")
+    ap.add_argument("--terms", default="", help="PR-41: npy [n_train, 24] OOF per-column LM LLR terms added as features (+ sum)")
     ap.add_argument("--smooth", type=float, default=20.0, help="TargetEncoder smoothing (11-18 sharpness screen)")
     a = ap.parse_args()
     df = build_features(pl.read_csv(DATA / "train.csv", infer_schema_length=None))
@@ -77,6 +80,12 @@ def main() -> None:
     te_cols = [c for c in ktr.columns if c.startswith("TE_")]
     full_tr = pd.concat([X.loc[tr, RAW_COLS].reset_index(drop=True), ktr[te_cols].reset_index(drop=True)], axis=1)
     full_va = pd.concat([X.loc[va, RAW_COLS].reset_index(drop=True), kva[te_cols].reset_index(drop=True)], axis=1)
+    if a.terms:
+        tm = np.load(a.terms)
+        tdf = pd.DataFrame(tm, columns=[f"LT_{i}" for i in range(tm.shape[1])])
+        tdf["LT_sum"] = tm.sum(1)
+        full_tr = pd.concat([full_tr, tdf.loc[tr].reset_index(drop=True)], axis=1)
+        full_va = pd.concat([full_va, tdf.loc[va].reset_index(drop=True)], axis=1)
     print(f"fold {a.fold}: {len(te_cols)} TE columns", flush=True)
     for arm in a.arms.split(","):
         cols = list(full_tr.columns) if arm == "A" else [c for c in full_tr.columns if c not in ZERO]
@@ -91,8 +100,19 @@ def main() -> None:
             p["interaction_constraints"] = str(list(groups.values()))
         dtr = xgb.DMatrix(full_tr[cols], y[tr], enable_categorical=True)
         dva = xgb.DMatrix(full_va[cols], y[va], enable_categorical=True)
+        if a.margin:
+            from sklearn.linear_model import LogisticRegression
+            mg = np.mean([np.load(f) for f in a.margin.split(",")], axis=0)
+            lr = LogisticRegression(C=1e6).fit(mg[tr, None], y[tr])
+            off = lr.decision_function(mg[:, None])
+            dtr.set_base_margin(off[tr])
+            dva.set_base_margin(off[va])
+            print(f"  margin: {a.margin} val auc {roc_auc_score(y[va], off[va]):.5f}", flush=True)
+            arm = arm + "M"
+        if a.terms:
+            arm = arm + "T"
         b = xgb.train(p, dtr, 4000, evals=[(dva, "va")], early_stopping_rounds=300, verbose_eval=False)
-        pred = b.predict(dva, iteration_range=(0, b.best_iteration + 1))
+        pred = b.predict(dva, iteration_range=(0, b.best_iteration + 1), output_margin=bool(a.margin))
         out = RES / f"_dte{os.environ.get('S6E11_DATA', '')}_{arm}{'_s' + str(a.seed) if a.seed else ''}{'_m' + str(a.smooth) if a.smooth != 20.0 else ''}"
         out.mkdir(exist_ok=True)
         np.save(out / f"f{a.fold}_val.npy", pred)
