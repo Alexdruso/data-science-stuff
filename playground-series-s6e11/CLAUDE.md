@@ -1375,3 +1375,4 @@ training length / regularisation / input set **across families** and price every
 lr 0.05, 1500 rounds, **no early stopping**, min_child_weight 1, subsample/colsample .8 (`src/overfit_trees.py`, 5-fold,
 test = fold mean). Day 1 rejected deep trees on solo AUC (d6 .9468 < d2); they were never priced in the pool. **Bar:**
 on v15_nz ≥ +0.0001 (seed_check, seeds 7/13/99). Expectation: solo ~.940; pool +0…+0.00003. Prior 8%.
+| 11-20 19:47 | **PR-48 XGB depth 10, 1500 rounds, no ES** (raw columns) | OOF **0.93357** | on v15_nz **−0.000011** → **FAIL**: an overfit tree is not a different kind (the d14 arm is skipped). The RealMLP gain is specific to the MLP's own inductive bias, not to overfitting as such |
