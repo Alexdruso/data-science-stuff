@@ -64,6 +64,7 @@ def main() -> None:
                     "their mean, Platt-fit on fold-train rows, is the XGB base_margin (arm M)")
     ap.add_argument("--terms", default="", help="PR-41: npy [n_train, 24] OOF per-column LM LLR terms added as features (+ sum)")
     ap.add_argument("--smooth", type=float, default=20.0, help="TargetEncoder smoothing (11-18 sharpness screen)")
+    ap.add_argument("--nozone", action="store_true", help="PR-44: fit TEs and trees on non-zone rows (Z1 u Z3) only")
     a = ap.parse_args()
     df = build_features(pl.read_csv(DATA / "train.csv", infer_schema_length=None))
     y = df[TARGET].to_numpy().astype(np.int64)
@@ -75,6 +76,13 @@ def main() -> None:
     assert (keys["id"].to_numpy() == X["id"].to_numpy()).all()
     kcols = [c for c in keys.columns if c != "id"]
     tr, va = folds != a.fold, folds == a.fold
+    if a.nozone:
+        from zone_floor import FL
+        v, m = X["velocity_score"].to_numpy(), X["merchant_risk_score"].to_numpy()
+        cl = ((X["cvv_retry_count"] == 0) & (X["prior_disputes"] == 0) & ~X[FL].astype(bool).any(axis=1)).to_numpy()
+        zone = (m < 13.1) | (cl & (v <= 4.1) & (m < 34.8))
+        tr = tr & ~zone
+        print(f"  nozone: dropped {int((zone & (folds != a.fold)).sum())} fold-train rows", flush=True)
     ktr, kva = add_fold_safe_target_encoding(keys.loc[tr, kcols], y[tr], [keys.loc[va, kcols]], kcols, {1: "f"},
                                              smooth=a.smooth, inner_cv=5, seed=a.seed)
     te_cols = [c for c in ktr.columns if c.startswith("TE_")]
@@ -111,6 +119,8 @@ def main() -> None:
             arm = arm + "M"
         if a.terms:
             arm = arm + "T"
+        if a.nozone:
+            arm = arm + "NZ"
         b = xgb.train(p, dtr, 4000, evals=[(dva, "va")], early_stopping_rounds=300, verbose_eval=False)
         pred = b.predict(dva, iteration_range=(0, b.best_iteration + 1), output_margin=bool(a.margin))
         out = RES / f"_dte{os.environ.get('S6E11_DATA', '')}_{arm}{'_s' + str(a.seed) if a.seed else ''}{'_m' + str(a.smooth) if a.smooth != 20.0 else ''}"
