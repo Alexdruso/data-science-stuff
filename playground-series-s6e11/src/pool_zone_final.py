@@ -3,6 +3,7 @@ zone rows floored on OOF and test. Writes results/{oof,test}_<out>.parquet + sub
 
     python src/pool_zone_final.py results/pool_lab_v13b.npz pool_v13b_nz
 """
+import os
 import sys
 from pathlib import Path
 import numpy as np, pandas as pd, polars as pl
@@ -26,13 +27,10 @@ tr = pd.read_csv("data/train.csv").sort_values("id").reset_index(drop=True)
 te = pd.read_csv("data/test.csv").sort_values("id").reset_index(drop=True)
 assert (tr.is_fraud.values == y).all() and len(te) == len(Xt)
 zo, zt = zone(tr), zone(te)
-oof, tst = np.zeros(len(y)), np.zeros(len(Xt))
-for s in (7, 13, 99):
-    for a, b in StratifiedKFold(5, shuffle=True, random_state=s).split(Xo, y):
-        a = a[~zo[a]]
-        lr = LogisticRegression(C=0.01, max_iter=5000).fit(Xo[a], y[a])
-        oof[b] += lr.decision_function(Xo[b]) / 3
-        tst += lr.decision_function(Xt) / 15
+seeds = tuple(int(s) for s in os.environ.get("NZ_SEEDS", "7,13,99").split(","))
+from data_science_stuff.kaggle.stacking import nested_lr_stack
+res = nested_lr_stack(Xo, y, Xt, seeds=seeds, fit_mask=~zo)
+oof, tst = res.oof, res.test
 lo = oof.min() - 10  # floor: below every non-zone row, intra-zone order kept
 oof_f = np.where(zo, oof - (oof.max() - lo), oof); tst_f = np.where(zt, tst - (tst.max() - (tst.min() - 10)), tst)
 print(f"OOF raw {roc_auc_score(y, oof):.6f} floored {roc_auc_score(y, oof_f):.6f}; zone rows train {zo.sum()} test {zt.sum()}")
