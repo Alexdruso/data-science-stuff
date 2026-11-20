@@ -1320,3 +1320,4 @@ dilution is ≤ 5% of rows and a d3 tree splits on mrs anyway → ≈ 0. Prior 4
   ~15:30). **RESUME:** `kaggle kernels output alessandrosanvito/s6e11-clm10f-{a,b} -p ext/own_10f_{a,b}`; assemble OOF
   (val files are per 10-fold in `np.flatnonzero(folds10 == k)` order, StratifiedKFold(10, seed 42) on id-sorted y) and test
   (mean over 10 folds) into `ext/own_10f/oof.npy` + `test.npy`; then `python src/pool_add_nz.py ext/own_10f` (bar: ≥ +0.0001).
+| 11-20 10:57 | non-zone fit vs full fit, both floored, v13b cache, 3 more nested-split seed triples (`src/nz_seeds.py`) | (1,2,3) +0.000021, (4,5,6) +0.000010, (21,22,23) +0.000014 (orig 7/13/99 +0.000025) | the non-zone fit is a small **consistent** positive (4/4 seed triples, mean +0.000018); the split noise moves both arms by ±0.00001 |
