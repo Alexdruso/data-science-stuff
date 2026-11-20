@@ -8,7 +8,7 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import roc_auc_score
 sys.path.insert(0, "src")
 from zone_floor import FL
-z = np.load("results/pool_lab_v7.npz"); Xo, y = z["Xo"], z["y"].astype(int)
+z = np.load(sys.argv[1] if len(sys.argv) > 1 else "results/pool_lab_v7.npz"); Xo, y = z["Xo"], z["y"].astype(int)
 tr = pd.read_csv("data/train.csv").sort_values("id").reset_index(drop=True)
 assert (tr.is_fraud.values == y).all()
 v, m = tr.velocity_score.values, tr.merchant_risk_score.values

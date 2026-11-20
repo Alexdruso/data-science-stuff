@@ -206,6 +206,13 @@ rules that separate the real ones from the rest. Each cost days to learn; none i
 9. **Surfaces do not mix.** If you repair a train/test discrepancy by altering the train matrix,
    every OOF array produced that way lives on a different surface, reads systematically lower,
    and may only be compared with — or stacked against — arrays from the same surface.
+9b. **Screen the synthetic *support*, not only the rates.** The generator's top-k truncation leaves
+   regions where one class has exactly zero mass. s6e11 had 0 frauds in `merchant_risk_score < 13.1`
+   (12.7k rows), although the original data has frauds there. Every model still gave those rows a
+   small nonzero score. Ranking them below everything else was worth +0.00005 nested at the very end
+   (found by the public on day 19). Day 1: per numeric column, the min/max among positives vs
+   negatives, plus all-flags-clear conjunctions. Refit each zone's edge per fold before trusting it:
+   edges that sit next to positives (Pareto fronts, small pure tree leaves) lose held-out positives.
 
 **Process**
 
