@@ -22,7 +22,7 @@ A Python monorepo containing:
   XGBoost balanced-error eval metric), `encoding` (fold-safe target encoding, quantile bins,
   frequency features, rank-gauss, Fourier features), `stacking` (`stack_oof`, Caruana
   selection, per-base ridge calibration, public-notebook OOF loading; binary pool stacking from
-  s6e11: `logit`, `rank_logit`, `nested_lr_stack`, `load_oof_banks`), `compare` (seed-paired
+  s6e11: `logit`, `rank_logit`, `nested_lr_stack` (with `fit_mask`), `floor_rows`, `load_oof_banks`), `compare` (seed-paired
   arm deltas, honest split-half blend reads), `screening` (the M-slope mechanism instrument,
   from s6e7), `shift` (adversarial validation, mask-mechanism diagnostics, uniform re-mask
   repair, from s6e7), `models` (MLP scaffold, RealMLP-TD, swap-noise DAE, imbalance losses),

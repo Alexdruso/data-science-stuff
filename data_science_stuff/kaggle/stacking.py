@@ -434,6 +434,7 @@ def nested_lr_stack(
     seeds: Sequence[int] = (7, 13, 99),
     cols: Sequence[int] | NDArray[np.int64] | None = None,
     max_iter: int = 5000,
+    fit_mask: NDArray[np.bool_] | None = None,
 ) -> NestedStack:
     """Binary L2 logistic-regression stack scored by nested CV.
 
@@ -458,16 +459,55 @@ def nested_lr_stack(
         seeds: One split per seed.
         cols: Column subset to use (default all), handy for ablations.
         max_iter: LR solver iterations.
+        fit_mask: Optional boolean row mask; only rows where it is True enter the
+            meta fits, while every row is still scored. s6e11: dropping the rows of
+            the known zero-fraud zones (all negatives, see :func:`floor_rows`) from
+            the fit added +0.00002 on two pools (noise-level, positive lean); dropping
+            further low-score rows chosen label-free lost.
     """
     use = np.arange(x.shape[1]) if cols is None else np.asarray(cols)
+    keep = (
+        np.ones(len(y), dtype=bool)
+        if fit_mask is None
+        else np.asarray(fit_mask, dtype=bool)
+    )
     oof = np.zeros(len(y))
     tst = None if x_test is None else np.zeros(len(x_test))
     n_fits = len(seeds) * n_splits
     for s in seeds:
         splits = StratifiedKFold(n_splits, shuffle=True, random_state=s).split(x, y)
-        for trn, va in splits:
+        for trn_all, va in splits:
+            trn = trn_all[keep[trn_all]]
             m = LogisticRegression(C=c, max_iter=max_iter).fit(x[trn][:, use], y[trn])
             oof[va] += m.decision_function(x[va][:, use]) / len(seeds)
             if tst is not None and x_test is not None:
                 tst += m.decision_function(x_test[:, use]) / n_fits
     return NestedStack(float(roc_auc_score(y, oof)), oof, tst)
+
+
+def floor_rows(
+    scores: NDArray[np.float64], mask: NDArray[np.bool_], *, gap: float = 1.0
+) -> NDArray[np.float64]:
+    """Rank every masked row below every unmasked row, keeping the order inside each group.
+
+    For AUC post-processing of rows known to be negative. s6e11: the GReaT
+    generator's top-k truncation left zones with zero frauds (``merchant_risk_score
+    < 13.1``: 0 of 12.7k rows, though the original data has frauds there). Every
+    model still gave those rows small nonzero scores, and flooring them was worth
+    +0.000046 nested (edges refit per fold, 15/15 folds up). Edges that sit close to
+    positives (Pareto fronts, small pure tree leaves) lost held-out positives.
+
+    Args:
+        scores: Any monotone score (logit, probability, rank).
+        mask: True for the rows to floor.
+        gap: Margin between the floored group's maximum and the rest's minimum.
+
+    >>> floor_rows(np.array([0.9, 0.1, 0.5]), np.array([True, False, False])).argsort().tolist()
+    [0, 1, 2]
+    """
+    s = np.asarray(scores, dtype=np.float64)
+    m = np.asarray(mask, dtype=bool)
+    if not m.any() or m.all():
+        return s.copy()
+    shift = s[m].max() - s[~m].min() + gap
+    return np.where(m, s - shift, s)

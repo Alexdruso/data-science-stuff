@@ -13,7 +13,8 @@ from sklearn.model_selection import StratifiedKFold
 
 from data_science_stuff.kaggle.stacking import nested_lr_stack
 
-CACHE = Path(__file__).parent.parent / "results" / "pool_lab.npz"
+import os
+CACHE = Path(os.environ.get("POOL_CACHE", Path(__file__).parent.parent / "results" / "pool_lab.npz"))
 
 
 def cache() -> None:

@@ -8,6 +8,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
 
 from data_science_stuff.kaggle.stacking import (
+    floor_rows,
     load_oof_banks,
     logit,
     nested_lr_stack,
@@ -60,6 +61,39 @@ def test_nested_lr_stack_without_test() -> None:
     assert tst is None
     assert oof.shape == y.shape
     assert auc > 0.7
+
+
+def test_nested_lr_stack_fit_mask_drops_rows_from_fit_only() -> None:
+    x, y = _toy()
+    mask = np.ones(len(y), dtype=bool)
+    mask[::7] = False
+    res = nested_lr_stack(x, y, c=0.1, seeds=(7,), fit_mask=mask)
+    oof = np.zeros(len(y))
+    for trn, va in StratifiedKFold(5, shuffle=True, random_state=7).split(x, y):
+        t = trn[mask[trn]]
+        oof[va] = (
+            LogisticRegression(C=0.1, max_iter=5000)
+            .fit(x[t], y[t])
+            .decision_function(x[va])
+        )
+    np.testing.assert_allclose(res.oof, oof, rtol=1e-12, atol=1e-12)
+    full = nested_lr_stack(
+        x, y, c=0.1, seeds=(7,), fit_mask=np.ones(len(y), dtype=bool)
+    )
+    np.testing.assert_array_equal(
+        full.oof, nested_lr_stack(x, y, c=0.1, seeds=(7,)).oof
+    )
+
+
+def test_floor_rows_ranks_masked_rows_last_and_keeps_order() -> None:
+    s = np.array([0.9, 0.1, 0.5, 0.95, 0.2])
+    m = np.array([True, False, False, True, False])
+    out = floor_rows(s, m)
+    assert out[m].max() < out[~m].min()
+    np.testing.assert_array_equal(np.argsort(out[m]), np.argsort(s[m]))
+    np.testing.assert_array_equal(np.argsort(out[~m]), np.argsort(s[~m]))
+    np.testing.assert_array_equal(floor_rows(s, np.zeros(5, dtype=bool)), s)
+    np.testing.assert_array_equal(floor_rows(s, np.ones(5, dtype=bool)), s)
 
 
 def test_load_oof_banks_reads_every_layout(tmp_path: Path) -> None:
