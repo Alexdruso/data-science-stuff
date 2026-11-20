@@ -1352,3 +1352,21 @@ arm B = 8 epochs seed 100 (does the trend continue?). **Bar:** `pool_add_nz` on 
 for either arm or both together. Expectation: A ≈ +0.00002 (one more seed of a member already in), B unknown. Prior 12%.
 | 11-20 18:11 | **PR-46 arm A** own RealMLP ep4 seed 100 (local RTX 2060, 2.7 min/fold; `ext/own_rmlp`) | OOF **0.94406** (megayak mlp4 .94463) | on v15_nz (holds mlp4): **−0.000007** → FAIL at the bar; on v13b_nz alone: **+0.000058** (mlp4 +0.000069) → the kind replicates independently, so v15_nz's gain is real; it saturates with one member. Rank-average of both ep4 runs as one member on v13b_nz +0.000038 (member-level noise ±0.00002). Kaggle GPU quota exhausted at 17:51 (resets 11-21) → PR-46 runs locally |
 | 11-20 18:38 | **PR-46 arm B** own RealMLP ep8 seed 100 | OOF **0.91492** (folds .908-.921) | on v15_nz **−0.000013** → **FAIL**: 8 epochs overfit far past the useful point; ep4 is the sweet spot (ep2 .9502 adds 0, ep4 .944 adds +0.00006, ep8 .915 adds 0). ep4 seeds 101/102 still queued locally |
+
+**PR-47 (11-20 18:45, before the number): RealMLP epoch sweep for pool diversity.** ep2 adds 0, ep4 +0.00006, ep8 0 →
+the pool gain peaks somewhere in 3-6 epochs. Arms ep3 / ep5 / ep6 (seed 100, same job, local). **Bar:** any arm on v15_nz
+≥ +0.0001, or replacing mlp4 in v13b_nz by a better arm ≥ +0.00003 over mlp4's +0.000069. Expectation: a smooth bump,
+best arm within ±0.00002 of ep4. Prior 10%.
+| 11-20 19:34 | PR-46 extra seeds + PR-47 ep3 (local) | own ep4 s101 .94381, s102 .94406; ep3 s100 **.94840** | ep3 on v13b_nz **+0.000018** (ep4 +0.000058, mlp4 +0.000069); own 3-seed ep4 rank-average on v15_nz **−0.000007** → more seeds of the paying kind add nothing (one member saturates it). ep5/ep6 running |
+
+### Weekend plan (user, 11-20 19:34: session window extended to **Mon 11-23 20:00**; competition deadline 11-30)
+Today's lesson: a member trained *differently* (RealMLP overfit to 4 epochs) paid where 40 LM variants did not → sweep
+training length / regularisation / input set **across families** and price every arm in the pool (`pool_add_nz` /
+`seed_check.py` on the v15 cache, base .952852). Queue, cheapest first (one GPU job at a time; ≤ 8 CPU threads):
+1. RealMLP axes beyond epochs (local, ~15 min each): no label smoothing; lr ×2; raw columns only (no int/cents cats, no TE);
+   wider [1024,512,256]; n_ens 1 (less averaging = more overfit).
+2. Trees overfit on purpose (CPU): XGB/LGBM depth 8-12, no early stopping, many rounds, on raw and on digit-TE inputs.
+3. TabM (pytabkit) at 2/4/8 epochs; CatBoost exact-value cats, no early stop.
+4. Kaggle GPU (quota back Sat): the compact LM **under**-trained (ep1-2 at lr 2e-4) and over-trained (ep20+) 5-fold legs —
+   priced in the pool, not solo (ep20 was priced on v7 only).
+5. Harvest ≤ 2×/day; finals stay v15_nz + hedge unless a pool beats it by ≥ +0.00005 with a paired bootstrap P > .95.
