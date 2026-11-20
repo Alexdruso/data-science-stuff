@@ -1308,3 +1308,15 @@ dilution is ≤ 5% of rows and a d3 tree splits on mrs anyway → ≈ 0. Prior 4
 | 11-20 10:16 | harvest 48b: muhakabartay "own models only" kernel output (`ext/ko48/muha`: glm_keys .95015 / glm_art .95062 / glm_tok .95083 / glm_boost .95092 / lgb_l4 .95043 / realmlp_emb .94949; GLMs on value keys + pooled artefacts + GPT-2 token keys, inner-ES boosters) priced with `src/pool_add_nz.py` (base v13b_nz .952783) | each −0.000031…+0.000012 | together **−0.000004** → null; the honest public single-model frontier is already in the pool |
 | 11-20 10:19 | size-based nested zero-cell miner (`src/zero_mine_n.py`: 1-D/2-D cells, 16 quantile bins, 0 training-fold positives and ≥ n_min rows → floored on val; on top of pool_v13b_nz) | n_min 1000/2000/4000: **−0.0038…−0.0041 / −0.0023…−0.0034 / −0.00036…−0.00057**, 0/5 folds up at every setting (val positives in "zero" cells 68/42/8) | **FAIL**: low-rate cells reach 0 positives by chance at these sizes; blind mining cannot tell them from true truncation zeros. Z1/Z3 are special (truncation story + nested edge refit); zone search is closed |
 | 11-20 10:24 | finals hedge value (`src/hedge_value.py`: E[max(A,B)] − E[A], A = v13b_nz, normal approx, bootstrap sd scaled to 240k private rows) | v14d_nz **+0.000023** (Δ +0.000009, sd .000045); v13b without zones +0.000001; ladder steps toward the LM w .05/.1/.2 ≤ +0.000001 | finals = **v13b_nz + v14d_nz** (both submitted). A same-mean pool with a different member set is the best hedge; LB-style ladders are worth nothing on OOF |
+
+### 11-20 hand-off (10:25, mid-session)
+- **New best pool_v13b_nz 0.952783** (+0.000071 vs v13b, bootstrap sd .000023), submitted 09:29. Finals = **v13b_nz (#1) +
+  v14d_nz (#2, 0.952792, submitted 09:45)**; both carry the Z1+Z3 floor. Recipe: `src/pool_zone_final.py <cache> <out>`
+  (non-zone meta fit + floor); member pricing on this framework: `src/pool_add_nz.py <dirs> [--each]` (base .952783).
+  Package: `kaggle.stacking.nested_lr_stack(..., fit_mask=)` and `floor_rows`.
+- Closed today: zone generalisations (Z2/Z4 with any margin, Pareto fronts, tree leaves, stratum rectangles, size-based
+  zero cells), focused meta, within-non-zone rerank, PR-44 zone-free TE trees, harvests 48/48b.
+- **In flight:** PR-43 10-fold own LM leg on Kaggle (`s6e11-clm10f-a` folds 1-5, `-b` folds 6-10; started 09:13, ETA
+  ~15:30). **RESUME:** `kaggle kernels output alessandrosanvito/s6e11-clm10f-{a,b} -p ext/own_10f_{a,b}`; assemble OOF
+  (val files are per 10-fold in `np.flatnonzero(folds10 == k)` order, StratifiedKFold(10, seed 42) on id-sorted y) and test
+  (mean over 10 folds) into `ext/own_10f/oof.npy` + `test.npy`; then `python src/pool_add_nz.py ext/own_10f` (bar: ≥ +0.0001).
