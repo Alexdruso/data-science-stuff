@@ -1325,3 +1325,12 @@ dilution is ≤ 5% of rows and a d3 tree splits on mrs anyway → ≈ 0. Prior 4
 | 11-20 11:11 | member transform on the nz framework (`src/nz_transform.py`) | probit(rank) .952464, 1.6·probit .952734, logit + 0.01·logit³ .952740 (logit .952783) | **FAIL**: both lighter (probit) and heavier (cubic) tails lose; logit(rank) stays |
 | 11-20 11:15 | harvest 49 (kernels/datasets since 09:00): mayankraaz Fraud Lab (3-fold seed-2026 on an 80% subset, not the community folds, ≤ .9504), sarveshchhetri shallow boosting (submission only), malyshev probe/ladder datasets (test-only) | — | nothing stackable → null |
 | 11-20 11:13 | support tails: rows outside the training-fold positives' [min, max] per numeric column floored on val (on top of pool_v13b_nz, 3 fold seeds) | every column −0.00007…−0.00023 (the tail's own extreme positive lands in val), all together **−0.0005…−0.0007** | **FAIL**: a 1-D range edge set by a handful of positives is not a truncation edge (mrs < 13.1 is the only one, already in Z1) |
+
+**PR-45 (11-20 11:20, before the number): truncation renormalisation of the LM's fraud branch.** The generator's fraud
+branch has zero mass on `merchant_risk_score` first tokens 0-12 (Z1); the student puts mass q₁(ctx) there, so its
+P(x|1) on every non-zone row is too small by the context-dependent factor (1 − q₁). Corrected LLR = LLR − log(1 − q₁) at the
+mrs position, per order (K=4, same orders as the stored read). Seed-1 EMA f1 model (`_clm_ema_s1_first`), fold-1 val,
+both arms floored. **Bar:** q₁ must be material (median > 0.01) for a test at all; then solo ≥ +0.0003 → fold_member;
+≥ +0.0001 there → 5-fold re-score of the 5 local fold models. Expectation: the student never saw a fraud row with mrs < 13.1,
+so q₁ is probably tiny. Prior 4%.
+| 11-20 11:28 | **PR-45 truncation renormalisation** (seed-1 EMA f1 model, K=4, fold-1 val; `src/trunc_renorm.py`) | q₁ (fraud-branch mass on mrs tokens 0-12) median **0.0012**, p90 .0014, max .0023; AUC .94912 → .94912 | **FAIL** at the first gate: the student already puts ~0 fraud mass below the edge; the truncation is learned, so the zone's value is only in the *ranking floor* (the model's tiny-but-nonzero scores vs other low rows), not in the LM's likelihood |
