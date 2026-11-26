@@ -1442,3 +1442,4 @@ FTT at ep 10 (GPU 0) and ep 16 (GPU 1), last epoch kept, priced raw and within-f
 ≥ +0.0001. Expectation: solo .947-.949, maxcorr .87-.90, pool +0…+0.00003. Prior 8%.
 - 11-26 12:21 TabR (pytabkit `TabR_S_D`) dropped before registration: its categorical preprocessing fails under sklearn 1.8
   (imputer returns 0 columns), and retrieval is the kNN kind that was absorbed (11-05, +0.000007).
+| 11-26 13:33 | **PR-54 FTT ep10 / ep16** (Kaggle, 8.3 / 13.5 min per fold; `ext/own_ftt`) | OOF **.91206 / .88492** (ep4 .94286) | **FAIL**: the FTT overfits fast past ep4 (lr 1e-4, no ES); its useful point is ≤ ep4, which priced −0.000039 / −0.000015. FTT axis closed |
