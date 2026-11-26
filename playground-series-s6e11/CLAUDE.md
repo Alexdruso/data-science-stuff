@@ -1389,19 +1389,19 @@ for mlp4). Expectation: one arm ±0.00003 around ep4; `_raw` most different. Pri
 - Harvest 52 (`nb/ko52`, 7 kernels 11-25/26): monya1 / mzishran / areebbb / dennis6886 = test-only rank ladders and
   extrapolations of public submissions (LB 0.9569-0.9573, LB-fitted); sirrajnish tiered Z1-Z4 floor (Z1/Z2 below Z3/Z4;
   our Z1+Z3 floor already covers the robust part); TabH2O demo. No new community-fold OOF → **null**.
-| 11-26 09:00 | PR-47 ep5 (seed 100, OOF .93703, maxcorr .895) priced on v13b_nz | **+0.000015** (ep4 +0.000058, ep3 +0.000018); ep6 OOF < .93, filtered | **FAIL**: the epoch bump peaks at ep4; mlp4 stays the one RealMLP member |
-- PR-49 (registered 11-20, unchanged bar) pushed to Kaggle 09:05 as `s6e11-pr49` (arms `_raw/_nols/_ens1` on GPU 0, `_lr2/_wide` on GPU 1).
+| 11-26 08:58 | PR-47 ep5 (seed 100, OOF .93703, maxcorr .895) priced on v13b_nz | **+0.000015** (ep4 +0.000058, ep3 +0.000018); ep6 OOF < .93, filtered | **FAIL**: the epoch bump peaks at ep4; mlp4 stays the one RealMLP member |
+- PR-49 (registered 11-20, unchanged bar) pushed to Kaggle 08:59 as `s6e11-pr49` (arms `_raw/_nols/_ens1` on GPU 0, `_lr2/_wide` on GPU 1).
 
-**PR-50 (11-26 09:25, before the number): TabM trained to fixed length.** The RealMLP lesson (a member trained past its ES
+**PR-50 (11-26 09:02, before the number): TabM trained to fixed length.** The RealMLP lesson (a member trained past its ES
 point differs in kind) applied to the other MLP family. pytabkit TabM_D (k 32, 3×512, pwl 48 bins, bs 1024, lr 2e-3), raw
 24 columns, 5-fold community split, **last epoch kept** (pytabkit's best-on-val restore patched out → no scored-fold epoch
 selection), arms ep 2 / 6 / 20, seed 100 (Kaggle `s6e11-tabm-ep`). Public TabMs (kiza .946, yekenot .949, weni) priced null,
 but all were early-stopped. **Bar:** any arm on v15_nz ≥ +0.0001 (`POOL_CACHE=results/pool_lab_v15.npz pool_add_nz.py`),
 or as a replacement of mlp4 on v13b_nz ≥ +0.0001. Expectation: ep2/6 ≈ public TabM (absorbed), ep20 overfit like RealMLP ep8.
 Prior 8%.
-| 11-26 09:35 | PR-47 ep5 on v15_nz | **−0.000028** | FAIL confirmed on both bases |
+| 11-26 09:03 | PR-47 ep5 on v15_nz | **−0.000028** | FAIL confirmed on both bases |
 
-**PR-51 (11-26 09:40, before the number): trees on a ranking objective.** Every base member so far minimises log loss,
+**PR-51 (11-26 09:04, before the number): trees on a ranking objective.** Every base member so far minimises log loss,
 which weights rows by their gradient p−y and so concentrates on the confident regions; AUC weights every positive-negative
 pair equally. XGBoost `rank:pairwise` with one query group = all fold-train rows (`src/rank_trees.py`, raw 24 columns,
 d3 lr .05 3000 rounds, 8 pairs/row, no early stopping; arm d6 if d3 shows anything). The S7-3 pairwise *stacker* failed
