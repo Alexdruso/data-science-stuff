@@ -1445,3 +1445,8 @@ FTT at ep 10 (GPU 0) and ep 16 (GPU 1), last epoch kept, priced raw and within-f
 | 11-26 13:33 | **PR-54 FTT ep10 / ep16** (Kaggle, 8.3 / 13.5 min per fold; `ext/own_ftt`) | OOF **.91206 / .88492** (ep4 .94286) | **FAIL**: the FTT overfits fast past ep4 (lr 1e-4, no ES); its useful point is ≤ ep4, which priced −0.000039 / −0.000015. FTT axis closed |
 | 11-26 13:35 | v15 stacker C sweep (nz fit + floor) | C .005 .952814 / .01 **.952852** / .02 .952852 / .03 .952833 | flat → C .01 stays |
 | 11-26 13:39 | **finals test-side audit of pool_v15** (corr(member, consensus) test − OOF over all 187 member columns) | worst −0.0012 (median +0.0021, fold-averaged test files are smoother); mlp4 (w +0.165) .929 → .947 | no broken or misaligned test file among the members added since the 11-06 v7 audit → v15_nz is safe as final #1 |
+
+**S16-2 (11-26 13:42, before the number): region interaction for the RealMLP member.** mlp4 pays only on the low-consensus
+fifth of the positives; the stacker gives it one global weight. Add 1 column mlp4·1[consensus < q] (q .85 / .94, label-free
+consensus = mean member rank-logit) and the indicator itself to the v15 nz stack. **Bar:** ≥ +0.00008. Expectation: the
+two-region stacker lost (11-20), one column is lighter; ≈ 0. Prior 3%.
