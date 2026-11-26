@@ -1440,3 +1440,5 @@ saturated by mlp4 (≈ 0); FTT a new architecture class, unknown. Prior 7%.
 member yet at .945 solo after only 4 epochs; the one member kind that ever paid was "different *and* strong". Same job,
 FTT at ep 10 (GPU 0) and ep 16 (GPU 1), last epoch kept, priced raw and within-fold ranked. **Bar:** either arm on v15_nz
 ≥ +0.0001. Expectation: solo .947-.949, maxcorr .87-.90, pool +0…+0.00003. Prior 8%.
+- 11-26 12:30 TabR (pytabkit `TabR_S_D`) dropped before registration: its categorical preprocessing fails under sklearn 1.8
+  (imputer returns 0 columns), and retrieval is the kNN kind that was absorbed (11-05, +0.000007).
