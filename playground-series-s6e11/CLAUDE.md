@@ -1399,3 +1399,11 @@ selection), arms ep 2 / 6 / 20, seed 100 (Kaggle `s6e11-tabm-ep`). Public TabMs 
 but all were early-stopped. **Bar:** any arm on v15_nz ≥ +0.0001 (`POOL_CACHE=results/pool_lab_v15.npz pool_add_nz.py`),
 or as a replacement of mlp4 on v13b_nz ≥ +0.0001. Expectation: ep2/6 ≈ public TabM (absorbed), ep20 overfit like RealMLP ep8.
 Prior 8%.
+| 11-26 09:35 | PR-47 ep5 on v15_nz | **−0.000028** | FAIL confirmed on both bases |
+
+**PR-51 (11-26 09:40, before the number): trees on a ranking objective.** Every base member so far minimises log loss,
+which weights rows by their gradient p−y and so concentrates on the confident regions; AUC weights every positive-negative
+pair equally. XGBoost `rank:pairwise` with one query group = all fold-train rows (`src/rank_trees.py`, raw 24 columns,
+d3 lr .05 3000 rounds, 8 pairs/row, no early stopping; arm d6 if d3 shows anything). The S7-3 pairwise *stacker* failed
+(it reweights fixed members); a pairwise *base learner* builds different splits. **Bar:** on v15_nz ≥ +0.0001. Expectation:
+solo ≈ XGB d3 log-loss (.947), pool ≈ 0 (absorbed). Prior 6%.
