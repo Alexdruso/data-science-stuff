@@ -1407,3 +1407,4 @@ pair equally. XGBoost `rank:pairwise` with one query group = all fold-train rows
 d3 lr .05 3000 rounds, 8 pairs/row, no early stopping; arm d6 if d3 shows anything). The S7-3 pairwise *stacker* failed
 (it reweights fixed members); a pairwise *base learner* builds different splits. **Bar:** on v15_nz ≥ +0.0001. Expectation:
 solo ≈ XGB d3 log-loss (.947), pool ≈ 0 (absorbed). Prior 6%.
+| 11-26 09:45 | **PR-49 RealMLP axes at ep4** (Kaggle 2×T4, 29 min; `ext/own_pr49`; OOF raw .94430 / nols .94422 / ens1 .93774 / lr2 .94950 / wide .94261) | on v15_nz: ens1 −0.000047, lr2 −0.000023, nols −0.000017, raw −0.000027, wide −0.000032, all −0.000056; on v13b_nz (replacement read, ep4 s100 +0.000058, mlp4 +0.000069): +0.000017 / +0.000023 / +0.000032 / +0.000005 / +0.000030 | **FAIL** on both bars: every axis moves the member back toward what the pool holds (lr ×2 = more fitting → .9495 solo, absorbed). The RealMLP ep4 kind is saturated by one member; axis closed |
