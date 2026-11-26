@@ -1451,3 +1451,9 @@ fifth of the positives; the stacker gives it one global weight. Add 1 column mlp
 consensus = mean member rank-logit) and the indicator itself to the v15 nz stack. **Bar:** ≥ +0.00008. Expectation: the
 two-region stacker lost (11-20), one column is lighter; ≈ 0. Prior 3%.
 | 11-26 13:45 | **S16-2 mlp4 × low-region column** (v15 nz stack + interaction + indicator) | q .85 **0.952721** / q .94 0.952754 (base .952852) | **FAIL** (−0.0001): a region-specific weight is variance, as the two-region stacker was |
+
+**PR-55 (11-26 13:52, before the number): 10-fold RealMLP ep4.** The one kind that paid (RealMLP ep4, +0.00006-0.00007 on
+v13b_nz, saturated by one member), refit as a 10-fold leg: each model sees 90% of the positives (+12.5%; the task is
+positive-limited, PR-43 gave the LM +0.00025 solo this way). Kaggle `s6e11-rmlp10f`: PR-46 job with StratifiedKFold(10, 42),
+test = mean of 10, model seeds 100 (GPU 0) and 101 (GPU 1). **Bar:** as a *replacement* for mlp4 (v13b_nz + it) ≥ +0.0001,
+or on v15_nz ≥ +0.0001 (one seed or the two together). Expectation: solo +0.0002, replacement ≈ +0.00008, on v15 ≈ 0. Prior 8%.
