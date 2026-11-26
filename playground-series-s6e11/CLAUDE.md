@@ -1446,7 +1446,8 @@ FTT at ep 10 (GPU 0) and ep 16 (GPU 1), last epoch kept, priced raw and within-f
 | 11-26 13:35 | v15 stacker C sweep (nz fit + floor) | C .005 .952814 / .01 **.952852** / .02 .952852 / .03 .952833 | flat → C .01 stays |
 | 11-26 13:39 | **finals test-side audit of pool_v15** (corr(member, consensus) test − OOF over all 187 member columns) | worst −0.0012 (median +0.0021, fold-averaged test files are smoother); mlp4 (w +0.165) .929 → .947 | no broken or misaligned test file among the members added since the 11-06 v7 audit → v15_nz is safe as final #1 |
 
-**S16-2 (11-26 13:42, before the number): region interaction for the RealMLP member.** mlp4 pays only on the low-consensus
+**S16-2 (11-26 13:40, before the number): region interaction for the RealMLP member.** mlp4 pays only on the low-consensus
 fifth of the positives; the stacker gives it one global weight. Add 1 column mlp4·1[consensus < q] (q .85 / .94, label-free
 consensus = mean member rank-logit) and the indicator itself to the v15 nz stack. **Bar:** ≥ +0.00008. Expectation: the
 two-region stacker lost (11-20), one column is lighter; ≈ 0. Prior 3%.
+| 11-26 13:45 | **S16-2 mlp4 × low-region column** (v15 nz stack + interaction + indicator) | q .85 **0.952721** / q .94 0.952754 (base .952852) | **FAIL** (−0.0001): a region-specific weight is variance, as the two-region stacker was |
