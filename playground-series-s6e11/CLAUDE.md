@@ -1427,3 +1427,10 @@ lost 11-20. **Bar:** ≥ +0.00008 over λ=0. Expectation: ≈ 0 (class weighting
 | 11-26 10:17 | **S16-1 low-region weighted meta** (`src/meta_weight.py`, v15 cache) | λ 0 **0.952852** (reproduces v15_nz) / λ 1 0.952825 / λ 3 0.952735 | **FAIL**, monotone: the LR log loss already weights the regions right; with 11-05's class weights and 11-20's focused fit, meta reweighting is closed in every direction |
 | 11-26 10:47 | **PR-50 TabM fixed length** (Kaggle, last epoch kept; `ext/own_tabm`; ep2 1.9 / ep6 5.1 / ep20 17.3 min per fold on a T4) | OOF ep2 **.94586** / ep6 **.94607** / ep20 **.94213** (maxcorr .988/.984/.950) | on v15_nz −0.000022 / −0.000013 / −0.000029 (all −0.000027); on v13b_nz −0.000023 / −0.000023 / −0.000005 → **FAIL**. Overfitting TabM (ep20) decorrelates it like RealMLP ep4 (maxcorr .95 vs .895) but adds nothing: the mlp4 effect is RealMLP-specific (its PLR embeddings / schedule), not "any MLP past its ES point" |
 | 11-26 10:52 | **PR-52 exact-value CatBoost** (Kaggle GPU, 2 min/fold for 6000 trees; `ext/own_catev`) | OOF n500 .94466 / n1500 .94611 / n3000 **.94616** / n6000 .94468 (maxcorr .975-.985) | on v15_nz −0.000011 / −0.000005 / +0.000002 / +0.000000 (all −0.000008) → **FAIL**. Ordered-TS exact-value statistics are the TE trees' kind; length does not change that |
+
+**PR-53 (11-26 11:10, before the number): the other RTDL MLPs at fixed length, RealMLP's inputs.** mlp4's gain is RealMLP-
+specific (TabM ep2-20 null); RealMLP = an MLP with PLR numeric embeddings + its schedule. Kaggle `s6e11-plr-ep`: pytabkit
+MLP-PLR (128-256-128, PLR embeddings, adamw 1e-3, bs 512) at ep 4 and 8, and FT-Transformer (d 96, 3 layers, lr 1e-4) at ep 4,
+on exactly the PR-46 inputs (raw + int/cents categories + quantile bins + 2 TE'd crosses), last epoch kept (no checkpoint
+restore), 5-fold community split, seed 100. **Bar:** any arm on v15_nz ≥ +0.0001. Expectation: MLP-PLR ≈ RealMLP's kind →
+saturated by mlp4 (≈ 0); FTT a new architecture class, unknown. Prior 7%.
