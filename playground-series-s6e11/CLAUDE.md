@@ -1434,3 +1434,9 @@ MLP-PLR (128-256-128, PLR embeddings, adamw 1e-3, bs 512) at ep 4 and 8, and FT-
 on exactly the PR-46 inputs (raw + int/cents categories + quantile bins + 2 TE'd crosses), last epoch kept (no checkpoint
 restore), 5-fold community split, seed 100. **Bar:** any arm on v15_nz ≥ +0.0001. Expectation: MLP-PLR ≈ RealMLP's kind →
 saturated by mlp4 (≈ 0); FTT a new architecture class, unknown. Prior 7%.
+| 12:12 | **PR-53 MLP-PLR / FT-Transformer** (Kaggle, RealMLP inputs, last epoch; `ext/own_plr`; v1 failed on a missing `skorch`, v2 pins skorch 1.4.0) | OOF plr ep4 .94142 (1.1 min/fold) / plr ep8 .91992 / **ftt ep4 .94286** (folds .9452/.9449/.9496/.9466/.9390, 3.8 min/fold), **maxcorr ftt .853** (the most decorrelated member seen), plr .935 | on v15_nz ftt **−0.000039**, plr4 −0.000046 → **FAIL**. FTT's fold scales drift (mean fold .9450 vs pooled .9429): within-fold ranks lift it to .94504 solo, pool −0.000015 (plr −0.000028) → still FAIL |
+
+**PR-54 (11-26 12:14, before the number): FT-Transformer trained longer.** PR-53's FTT (lr 1e-4) is the most decorrelated
+member yet at .945 solo after only 4 epochs; the one member kind that ever paid was "different *and* strong". Same job,
+FTT at ep 10 (GPU 0) and ep 16 (GPU 1), last epoch kept, priced raw and within-fold ranked. **Bar:** either arm on v15_nz
+≥ +0.0001. Expectation: solo .947-.949, maxcorr .87-.90, pool +0…+0.00003. Prior 8%.
