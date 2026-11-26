@@ -1416,3 +1416,4 @@ early-stopped exact-value CatBoost .94659 priced null). Kaggle `s6e11-cat-ev`: a
 numerics, depth 6, lr .05, max_ctr_complexity 1, GPU, **no early stopping**, one fit per fold read at 500 / 1500 / 3000 /
 6000 trees (fixed in advance, no selection on the fold). **Bar:** any read on v15_nz ≥ +0.0001. Expectation: solo ≈ .946,
 pool 0 (TE trees already hold per-value statistics). Prior 6%.
+| 11-26 10:08 | **PR-51 XGB rank:pairwise d3** (raw, 3000 rounds, random query groups of 2,000 rows: one 560k-row group runs single-threaded; `ext/own_rank_pair_d3`) | OOF **0.94219** (folds .93890/.94456/.94691/.94267/.93820), maxcorr .961 | on v15_nz **−0.000017** → **FAIL**; d6 arm not run. A ranking objective changes the trees' errors (corr .96) but not toward anything the pool lacks; with S7-3 (pairwise stacker) the AUC-surrogate axis is closed |
