@@ -1452,8 +1452,25 @@ consensus = mean member rank-logit) and the indicator itself to the v15 nz stack
 two-region stacker lost (11-20), one column is lighter; ≈ 0. Prior 3%.
 | 11-26 13:45 | **S16-2 mlp4 × low-region column** (v15 nz stack + interaction + indicator) | q .85 **0.952721** / q .94 0.952754 (base .952852) | **FAIL** (−0.0001): a region-specific weight is variance, as the two-region stacker was |
 
-**PR-55 (11-26 13:52, before the number): 10-fold RealMLP ep4.** The one kind that paid (RealMLP ep4, +0.00006-0.00007 on
+**PR-55 (11-26 21:31, before the number): 10-fold RealMLP ep4.** The one kind that paid (RealMLP ep4, +0.00006-0.00007 on
 v13b_nz, saturated by one member), refit as a 10-fold leg: each model sees 90% of the positives (+12.5%; the task is
 positive-limited, PR-43 gave the LM +0.00025 solo this way). Kaggle `s6e11-rmlp10f`: PR-46 job with StratifiedKFold(10, 42),
 test = mean of 10, model seeds 100 (GPU 0) and 101 (GPU 1). **Bar:** as a *replacement* for mlp4 (v13b_nz + it) ≥ +0.0001,
 or on v15_nz ≥ +0.0001 (one seed or the two together). Expectation: solo +0.0002, replacement ≈ +0.00008, on v15 ≈ 0. Prior 8%.
+
+### 11-26 hand-off (21:35)
+- **No new best; nothing to submit.** Finals stay **pool_v15_nz (#1, OOF 0.952852) + pool_v14d_nz (#2, 0.952792)**, both on the
+  board. ⚠️ The user must select both **manually** on Kaggle before 11-30 23:59 UTC (auto-select = best public = unreliable).
+- Closed today (all pre-registered): PR-47 ep5, PR-49 RealMLP axes, PR-50 TabM ep2/6/20, PR-51 rank:pairwise trees, PR-52
+  exact-value CatBoost, PR-53 MLP-PLR/FTT, PR-54 FTT ep10/16, S16-1 low-region weighted meta, S16-2 mlp4 × region column,
+  v15 C sweep, harvest 52. Clean: v15 test-side audit.
+- Measured fact: mlp4's whole gain sits on the bottom-quintile ("ordinary-looking") positives, via a different response shape
+  along mrs/velocity/merchant_category; one RealMLP ep4 member saturates it. The most decorrelated member ever built (FTT ep4,
+  maxcorr .853) adds nothing → the pool is at the shared-estimation-error frontier (SIM-2).
+- All GPU work ran on Kaggle (no local crash today). Kaggle quota used this week ≈ 4 h (resets Sat 11-28).
+- **In flight:** Kaggle `s6e11-rmlp10f` (PR-55, pushed 21:31, ~1 h). **RESUME:**
+  `kaggle kernels output alessandrosanvito/s6e11-rmlp10f -p ext/own_rmlp10f`, then
+  `POOL_CACHE=results/pool_lab_v15.npz NZ_BASE=0.952852 OMP_NUM_THREADS=4 python src/pool_add_nz.py ext/own_rmlp10f --each`
+  and the replacement read `NZ_BASE=0.952783 OMP_NUM_THREADS=4 python src/pool_add_nz.py ext/own_rmlp10f --each` (mlp4 there:
+  +0.000069). Bar in PR-55. If it passes on v15: build pool_v16 = v15 cache + the member with `src/pool_zone_final.py`, and
+  submit only at ≥ +0.00005 over v15_nz with paired bootstrap P > .95.
