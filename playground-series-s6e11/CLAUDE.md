@@ -1543,3 +1543,10 @@ best). **Bar:** on v15_nz ≥ +0.0001. Expectation: solo ≈ .946, pool +0…+0.
 (weaker, smoother) and `_ens32` n_ens 32 (Deotte's recipe: 32 internal members). Kaggle `s6e11-rmlp-nar`, PR-46 job, 5-fold
 community split, seed 100. **Bar:** either arm on v15_nz ≥ +0.0001, or as an mlp4 replacement on v13b_nz ≥ +0.0001.
 Expectation: `_ens32` ≈ more averaging → absorbed; `_narrow` ±0.00003. Prior 4%.
+| 11-27 18:40 | **S17-6 monotone-constrained XGB** (`ext/own_mono`, 14 constrained columns) | OOF d4 **.94262** / d2 **.94356** (maxcorr .973) | on v15_nz −0.000015 / −0.000009 → **FAIL**: imposing monotone shapes removes nothing the stacker over-trusts |
+
+**S17-7 (11-27 18:45, before the number): elastic-net stacker.** Never tried: every stacker so far is L2 (free, non-negative,
+clustered, pruned). 187 correlated rank-logit members; an L1 part could drop the long tail whose weights are noise.
+`src/meta_enet.py`: saga on standardized columns, v15 cache, nz fit + floor, nested 7/13/99; arms (C, l1_ratio) = (.01, 0)
+= the scaled-input L2 anchor, (.01, .5), (.002, .5). **Bar:** an L1 arm ≥ +0.00005 over the *anchor* and over .952852.
+Expectation: −0.00005…0 (L2 suits correlated members; pruning lost on 11-07). Prior 4%.
