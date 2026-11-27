@@ -1498,3 +1498,10 @@ in the pool (day-1 1-D quantile splines: stack weight ≈ 0 before the pool exis
 products (6 knots) of all 6 pairs of {mrs, velocity, txn_count, amount}, one-hot categoricals/flags; 5-fold community
 split; arms C 0.05 / 0.5. **Bar:** either arm on v15_nz ≥ +0.0001 (`pool_add_nz`). Expectation: solo ≈ .944, pool 0.
 Prior 4%.
+| 11-27 18:20 | **PR-55 10-fold RealMLP ep4** (Kaggle, 2.4 min/fold; `ext/own_rmlp10f`; both GPUs ran seed 100 — the s101 arg was not applied, GPU nondeterminism only) | OOF **.94635 / .94615** (5-fold own ep4 .94406: +0.0022 solo), maxcorr .980 | on v15_nz **−0.000016 / −0.000017** → FAIL on v15 (replacement read on v13b pending) |
+
+**S17-3 (11-27 18:22, before the number): member-dispersion meta features.** The LR stacker sees each member linearly; the
+per-row *disagreement* among members (std of standardized rank-logits; and std × mean consensus) is not a linear function
+of them and was never given to the pool stacker (S12-1 was within one LM's orders; S16-2 a region gate on one member).
+`src/meta_disp.py`, v15 cache, nz fit + floor, nested seeds 7/13/99. **Bar:** ≥ +0.00008 over base (.952852).
+Expectation: ≈ 0 (S16-2: interaction columns are variance). Prior 3%.
