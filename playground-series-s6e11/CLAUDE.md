@@ -1513,3 +1513,13 @@ from the tree side: LightGBM `linear_tree` (a ridge fit inside every leaf, linea
 mrs / velocity where every pool tree is a step function. `src/linear_trees.py`, raw columns, arms `lt_l8` (8 leaves, lr .03,
 1200 rounds) and `lt_l4` (4 leaves, lr .05, 1500), fixed rounds, 5-fold community split. **Bar:** either arm on v15_nz
 ≥ +0.0001. Expectation: solo ≈ .946, pool 0. Prior 4%.
+| 11-27 17:58 | **S17-2 GA²M** priced on v15_nz (maxcorr .968 / .960) | C .05 **−0.000029** / C .5 −0.000016 / both −0.000024 | **FAIL**: smooth pairwise shapes on the top drivers are already in the pool (the mlp4 shape is not "smooth" as such). PR-55 both members on v13b together +0.000048 (FAIL stands) |
+- Correction to the PR-55 row: the GPU-1 arm passed `OVR={"random_state": 101}`, which *does* override the model seed
+  (only the file name and TargetEncoder seed stayed 100) → the two 10-fold members are seeds 100 and 101.
+
+**S17-5 (11-27 18:10, before the number): RealMLP ep4 on negative-subsampled folds.** The only member kind that paid is a
+weak, decorrelated RealMLP (5-fold ep4: solo .944, maxcorr .939); stronger variants (10-fold, lr ×2, 8-seed ep2) are absorbed.
+Keeping all positives and a random 25% / 50% of the negatives in each training fold changes the loss's weighting of the
+low-risk region (the bottom-quintile positives where mlp4's gain lives) and weakens the member in a different direction.
+Kaggle `s6e11-rmlp-neg` (PR-46 job, 5-fold community split, seed 100, ep4, last epoch). **Bar:** either arm on v15_nz
+≥ +0.0001, or as an mlp4 replacement on v13b_nz ≥ +0.0001. Expectation: solo .940-.943, pool ≈ 0. Prior 5%.
