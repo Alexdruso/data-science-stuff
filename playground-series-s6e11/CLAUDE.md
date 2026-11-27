@@ -1589,3 +1589,5 @@ replacement ≥ +0.0001. Expectation: replacement ≈ +0.00006, v15 ≈ 0. Prior
 **PR-59 (11-27 21:15, before the number): exact-value CatBoost read short.** PR-52 read 500-6000 trees (all ≈ 0); "weak by
 length" is the one pattern that ever paid (RealMLP ep4). Same job, reads at 100 / 200 / 300 trees (lr .05; Kaggle
 `s6e11-cat-short`). **Bar:** any read on v15_nz ≥ +0.0001. Expectation: solo .935-.942, pool ≤ 0. Prior 2%.
+| 11-27 21:18 | **PR-59 exact-value CatBoost short** (`ext/own_catshort`) | OOF n100 .93980 / n200 .94267 / n300 .94367 | on v15_nz −0.000019 / −0.000014 / −0.000020 → **FAIL**: weak-by-length does not transfer to CatBoost either |
+- Day 17 total: 13 pre-registered arms, all FAIL. Finals unchanged: **pool_v15_nz (#1) + pool_v14d_nz (#2)** — select manually.
