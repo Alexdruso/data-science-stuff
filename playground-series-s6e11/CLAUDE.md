@@ -1537,3 +1537,9 @@ gain sat). `src/mono_trees.py`, raw columns, arms d4 (lr .05, 1500) and d2 (lr .
 The LM analogue: PR-34's compact label-first distilgpt2 at **2 epochs** (lr 2e-4, no EMA, K=2 val/test), 5-fold community
 split (Kaggle `s6e11-clm-ep2`, ~2 h). The LM epoch trend at pool level was read only at ep5-ep20 on v7 (11-07: ep5 +0.000005
 best). **Bar:** on v15_nz ≥ +0.0001. Expectation: solo ≈ .946, pool +0…+0.00003. Prior 5%.
+| 11-27 18:24 | **S17-5 RealMLP ep4 on negative-subsampled folds** (Kaggle, `ext/own_rmlpneg`) | OOF neg25 **.93130** (maxcorr **.840**) / neg50 .93370 (.923) | on v15_nz −0.000031 / −0.000033; replacement on v13b_nz +0.000015 / +0.000006 → **FAIL**. Decorrelation alone again buys nothing (with FTT .853, digit-token .909): mlp4's paying part needs the full negative set |
+
+**PR-57 (11-27 18:30, before the number): RealMLP ep4, the two capacity axes PR-49 left out.** `_narrow` hidden [128,64,32]
+(weaker, smoother) and `_ens32` n_ens 32 (Deotte's recipe: 32 internal members). Kaggle `s6e11-rmlp-nar`, PR-46 job, 5-fold
+community split, seed 100. **Bar:** either arm on v15_nz ≥ +0.0001, or as an mlp4 replacement on v13b_nz ≥ +0.0001.
+Expectation: `_ens32` ≈ more averaging → absorbed; `_narrow` ±0.00003. Prior 4%.
