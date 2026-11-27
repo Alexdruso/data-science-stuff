@@ -1583,3 +1583,5 @@ positives from a different distribution). Prior 4%.
 orig×1, nols) as *one* column, priced on v15_nz and as a replacement on v13b_nz. Variance reduction by construction
 (lesson 1: dead at breadth), registered only because the replacement read is cheap. **Bar:** v15_nz ≥ +0.0001 or v13b_nz
 replacement ≥ +0.0001. Expectation: replacement ≈ +0.00006, v15 ≈ 0. Prior 3%.
+| 11-27 21:07 | **S17-8 averaged own RealMLP ep4** (7 variants, mean rank-logit; `ext/own_rmlpavg7`, OOF .94631) | on v15_nz **−0.000034** (maxcorr .993 with mlp4); replacement on v13b_nz **+0.000053** (mlp4 +0.000069) | **FAIL**: averaging our variants converges on mlp4's own kind and stays below it. The RealMLP-ep4 axis is closed on every route (single, axes, 10-fold, data, averaging) |
+- 21:10 end of Day 17 session: 12 pre-registered arms today (PR-55..58, S17-1..8), all FAIL; finals unchanged (v15_nz + v14d_nz).
