@@ -1505,3 +1505,11 @@ per-row *disagreement* among members (std of standardized rank-logits; and std �
 of them and was never given to the pool stacker (S12-1 was within one LM's orders; S16-2 a region gate on one member).
 `src/meta_disp.py`, v15 cache, nz fit + floor, nested seeds 7/13/99. **Bar:** ≥ +0.00008 over base (.952852).
 Expectation: ≈ 0 (S16-2: interaction columns are variance). Prior 3%.
+| 11-27 17:51 | PR-55 replacement read (v13b_nz + the 10-fold member, base .952783) | **+0.000044 / +0.000049** (mlp4 there +0.000069) | **FAIL** on both bars: +12.5% positives make the RealMLP stronger (+.0022 solo) *and* more like the pool (maxcorr .98); the weak 5-fold ep4 member is the one that pays. 10-fold refits closed for LM (PR-43) and RealMLP |
+| 11-27 17:50 | S17-2 GA²M leg (`ext/own_ga2m`, 573 spline / tensor / one-hot columns, 45-90 s/fold) | OOF **C .05 .94408** / C .5 .94386 | pricing on v15_nz → |
+
+**S17-4 (11-27 17:55, before the number): piecewise-linear trees.** Same "different shape function" rationale as S17-2,
+from the tree side: LightGBM `linear_tree` (a ridge fit inside every leaf, linear_lambda 1) gives continuous slopes along
+mrs / velocity where every pool tree is a step function. `src/linear_trees.py`, raw columns, arms `lt_l8` (8 leaves, lr .03,
+1200 rounds) and `lt_l4` (4 leaves, lr .05, 1500), fixed rounds, 5-fold community split. **Bar:** either arm on v15_nz
+≥ +0.0001. Expectation: solo ≈ .946, pool 0. Prior 4%.
