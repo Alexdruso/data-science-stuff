@@ -1576,3 +1576,10 @@ kind that pays. The 20k original rows (339 positives, not generator samples) are
 and ×3 (GPU 1); OOF and folds on the synthetic rows only. Kaggle `s6e11-rmlp-orig`, PR-46 job, seed 100, ep4. **Bar:** either
 arm on v15_nz ≥ +0.0001, or as an mlp4 replacement on v13b_nz ≥ +0.0001. Expectation: ±0.00003 (orig rows are 3.6% more
 positives from a different distribution). Prior 4%.
+| 11-27 21:00 | **PR-58 RealMLP ep4 + original rows** (Kaggle, `ext/own_rmlporig`, 6 min) | OOF orig×1 **.94381** / orig×3 .94098 (own ep4 without: .94406) | on v15_nz −0.000032 / −0.000026; replacement on v13b_nz +0.000033 / −0.000013 → **FAIL**: the original rows make the member slightly worse, not different; lesson 16 does not pay here for any family |
+
+**S17-8 (11-27 21:02, before the number): one averaged own-RealMLP-ep4 member.** Seven own ep4 variants each land at
++0.00003…+0.00006 as an mlp4 replacement. Their mean rank-logit (own 5-fold s100, narrow, ens32, 10-fold s100/s101,
+orig×1, nols) as *one* column, priced on v15_nz and as a replacement on v13b_nz. Variance reduction by construction
+(lesson 1: dead at breadth), registered only because the replacement read is cheap. **Bar:** v15_nz ≥ +0.0001 or v13b_nz
+replacement ≥ +0.0001. Expectation: replacement ≈ +0.00006, v15 ≈ 0. Prior 3%.
