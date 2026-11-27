@@ -1553,3 +1553,18 @@ Expectation: −0.00005…0 (L2 suits correlated members; pruning lost on 11-07)
 | 11-27 19:10 | **PR-57 RealMLP ep4 narrow / ens32** (Kaggle, `ext/own_rmlpnar`) | OOF narrow **.94676** (maxcorr .983) / ens32 **.94488** (.993) | on v15_nz narrow −0.000037 / ens32 −0.000014 / both −0.000026 → FAIL on v15 (replacement read below) |
 | 11-27 20:15 | **S17-7 elastic-net stacker** (saga, standardized, ~35 min per arm) | anchor L2 (C .01, l1r 0) **.952776** (lbfgs unscaled .952852) / l1r .5 C .01 **.952266** (≈45 nonzero of 187) / C .002 .952265 (≈22 nonzero) | **FAIL** by −0.0005: the long tail of small L2 weights is real signal (as the 11-06 non-negative and 11-07 clustered stackers said); the stacker family is closed at L2 |
 | 11-27 20:30 | PR-57 replacement read (v13b_nz + member, mlp4 +0.000069) | ens32 +0.000030 / narrow +0.000043 / both +0.000038 | **FAIL** on both bars. Every own RealMLP ep4 variant (10 so far) lands at +0.00003…+0.00006 as a replacement and ≤ 0 on v15: megayak's mlp4 is the best of its kind and its kind holds one member |
+| 11-27 20:30 | **PR-56 under-trained compact LM ep2** (Kaggle `s6e11-clm-ep2`, 2 h; `ext/own_ep2`) | OOF **.94786** (folds .94613/.94850/.95313/.94770/.94388; ep10 EMA .95013) | on v15_nz **−0.000027** → **FAIL**: the "weak by length" effect is RealMLP-specific; the LM epoch axis is closed at pool level from ep2 to ep20 |
+
+### 11-27 hand-off (20:35)
+- **No new best; nothing to submit.** Finals stay **pool_v15_nz (#1, OOF 0.952852) + pool_v14d_nz (#2, 0.952792)**, both on the
+  board. ⚠️ The user must select both **manually** on Kaggle before **11-30 23:59 UTC** (auto-select = best public = unreliable).
+- Closed today (all pre-registered, all FAIL): PR-55 10-fold RealMLP (seeds 100/101), S17-1 soft support penalty, S17-2 GA²M,
+  S17-3 member-dispersion meta, S17-4 linear trees, S17-5 negative-subsampled RealMLP, S17-6 monotone XGB, PR-57 RealMLP
+  narrow/ens32, S17-7 elastic-net stacker, PR-56 LM ep2. Harvest 53: no new community-fold bank.
+- Measured pattern (10 own RealMLP ep4 variants): +0.00003…+0.00006 as an mlp4 replacement on v13b, ≤ 0 on v15. Decorrelation
+  down to maxcorr .84 buys nothing; strength buys nothing. Shape-function members (GA²M, linear trees, monotone trees) are
+  absorbed. Every stacker variant (L1, dispersion, region, weights) ≤ L2 C .01.
+- Load note: ≤ 2 concurrent 4-thread CPU jobs + all GPU on Kaggle → no cut today. Kaggle quota resets Sat 11-28.
+- Remaining days (11-28..30): finals are set; what is left untested is new information, not new members — re-harvest
+  once per day for community-fold banks (price with `POOL_CACHE=results/pool_lab_v15.npz NZ_BASE=0.952852 src/pool_add_nz.py`),
+  submit only at ≥ +0.00005 over v15_nz with paired bootstrap P > .95.
