@@ -1523,3 +1523,11 @@ Keeping all positives and a random 25% / 50% of the negatives in each training f
 low-risk region (the bottom-quintile positives where mlp4's gain lives) and weakens the member in a different direction.
 Kaggle `s6e11-rmlp-neg` (PR-46 job, 5-fold community split, seed 100, ep4, last epoch). **Bar:** either arm on v15_nz
 ≥ +0.0001, or as an mlp4 replacement on v13b_nz ≥ +0.0001. Expectation: solo .940-.943, pool ≈ 0. Prior 5%.
+| 11-27 18:05 | **S17-3 member-dispersion meta features** (`src/meta_disp.py`; corr(sd, consensus) −.56) | base .952852 / +sd .952831 / +sd, sd×mean .952837 / log sd .952824 | **FAIL**: member disagreement carries no label information beyond the linear combination; meta nonlinearity closed again (GBDT meta, two-region, region gate, dispersion) |
+| 11-27 18:12 | **S17-4 linear trees** (`ext/own_lintree`, ~45 s/fold) | OOF lt_l8 **.94693** / lt_l4 **.94742**, maxcorr .991 / .993 | on v15_nz lt_l8 −0.000001 / lt_l4 −0.000024 / both −0.000006 → **FAIL**: leaf-linear slopes do not change what the trees rank (corr .99); shape-function axis closed from both sides (GA²M, linear trees) |
+
+**S17-6 (11-27 18:16, before the number): monotone-constrained trees.** "Weak and different" from the bias side: XGBoost
+with a monotone constraint (sign of the training fold's Spearman, |ρ| > .01) on every numeric and flag column, so the low-
+risk region cannot fit the non-monotone wiggles a few positives leave (the bottom-quintile positives are where the last
+gain sat). `src/mono_trees.py`, raw columns, arms d4 (lr .05, 1500) and d2 (lr .1, 2000), fixed rounds, community split.
+**Bar:** either arm on v15_nz ≥ +0.0001. Expectation: solo .944-.946, pool 0. Prior 4%.
