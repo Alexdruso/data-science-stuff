@@ -1568,3 +1568,11 @@ Expectation: −0.00005…0 (L2 suits correlated members; pruning lost on 11-07)
 - Remaining days (11-28..30): finals are set; what is left untested is new information, not new members — re-harvest
   once per day for community-fold banks (price with `POOL_CACHE=results/pool_lab_v15.npz NZ_BASE=0.952852 src/pool_add_nz.py`),
   submit only at ≥ +0.00005 over v15_nz with paired bootstrap P > .95.
+| 11-27 20:37 | harvest 53b (kernels since 17:35): sylvie23 v15 own shallow XGB/LGB (seed-42 5-fold, `ext/ko53b_conv`, .9505, maxcorr .997); aikoog / alexalvord / sylvie23 v17 = no OOF files | — | on v15_nz −0.000030 / −0.000028 / both −0.000005 → null |
+
+**PR-58 (11-27 20:45, before the number): RealMLP ep4 + the original rows.** Lesson 16 (use the original data in every model)
+was applied to trees only (11-01: +orig rows hurt XGB d2 by −0.00014) and to the LM (pre-fit, noise); never to the one member
+kind that pays. The 20k original rows (339 positives, not generator samples) are appended to every training fold, ×1 (GPU 0)
+and ×3 (GPU 1); OOF and folds on the synthetic rows only. Kaggle `s6e11-rmlp-orig`, PR-46 job, seed 100, ep4. **Bar:** either
+arm on v15_nz ≥ +0.0001, or as an mlp4 replacement on v13b_nz ≥ +0.0001. Expectation: ±0.00003 (orig rows are 3.6% more
+positives from a different distribution). Prior 4%.
