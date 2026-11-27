@@ -1474,3 +1474,18 @@ or on v15_nz ≥ +0.0001 (one seed or the two together). Expectation: solo +0.00
   and the replacement read `NZ_BASE=0.952783 OMP_NUM_THREADS=4 python src/pool_add_nz.py ext/own_rmlp10f --each` (mlp4 there:
   +0.000069). Bar in PR-55. If it passes on v15: build pool_v16 = v15 cache + the member with `src/pool_zone_final.py`, and
   submit only at ≥ +0.00005 over v15_nz with paired bootstrap P > .95.
+
+## Day 17 (2026-11-27)
+- Session 17:34 → 22:00 (user: "until 10pm, goal is winning"; keep load low, PC cuts). LB top 0.97051 (probing).
+- Harvest 53 (`nb/ko53`, 9 kernels 11-27): tudorbeloiu 124-model stack (.95245), sameershaikh wide pooled stack (.95263, banks
+  all already pooled), evgendvorkin wide LM stack (.952642), seed/fold-averaging study, missed-frauds / higher-AUC essays,
+  avazaku **"distance to fraud support"** (soft, bounded penalty below the min fraud mrs per velocity band, all and
+  clean-flag strata; their own 5-fold check +0.000023). No new community-fold OOF bank → null for pooling.
+
+**S17-1 (11-27 17:55, before the number): soft distance-to-support penalty on v15_nz.** Our hard-floor generalisations
+(Pareto fronts, tails) lost because empirical edges sit on held-out positives; a *bounded* penalty does not move the
+region to the bottom, so a held-out positive costs less. On the v15_nz OOF (Z1+Z3 already floored), per fold of
+`fold_assignment` seeds 42/7/13: frontier from the training folds' positives (min mrs per velocity ≤ c band, c = 2..14,
+bands with ≥ 20 positives, all + clean strata), score = logit(p) − s·tanh(d/τ) on val rows, arms s ∈ {0.25, 0.5, 1, 2},
+τ ∈ {2, 5}. **Bar:** one arm ≥ +0.00005 on all three fold seeds (the finals-change bar). Expectation: +0…+0.00002
+(their measured +0.000023, below our bar). Prior 10%.
