@@ -1489,3 +1489,12 @@ region to the bottom, so a held-out positive costs less. On the v15_nz OOF (Z1+Z
 bands with ≥ 20 positives, all + clean strata), score = logit(p) − s·tanh(d/τ) on val rows, arms s ∈ {0.25, 0.5, 1, 2},
 τ ∈ {2, 5}. **Bar:** one arm ≥ +0.00005 on all three fold seeds (the finals-change bar). Expectation: +0…+0.00002
 (their measured +0.000023, below our bar). Prior 10%.
+| 11-27 18:05 | **S17-1 soft support penalty** (`src/support_soft.py`, v15_nz OOF, frontier refit per fold, 3 fold seeds) | 32.7-37.7k rows with d > 0 holding 6-7 positives; every arm ≤ 0 (s .25: −0.000000/−0.000004/−0.000008 … s 2 τ 2: −0.00002/−0.00006/−0.00009) | **FAIL**: outside Z1/Z3 the pool already ranks the below-support rows as low as their (nonzero) fraud rate allows; soft or hard, support edges beyond Z1/Z3 are closed |
+
+**S17-2 (11-27 18:10, before the number): smooth GA²M member.** mlp4's gain is a different *smooth* response shape along
+mrs / velocity / txn_count on the low-consensus positives (11-26 diagnostic). No pairwise smooth member was ever priced
+in the pool (day-1 1-D quantile splines: stack weight ≈ 0 before the pool existed; EBM = piecewise-constant pairs).
+`src/ga2m_leg.py`: L2 LR on cubic B-splines (10 quantile knots) of all 13 numerics (log for the 4 skewed), tensor
+products (6 knots) of all 6 pairs of {mrs, velocity, txn_count, amount}, one-hot categoricals/flags; 5-fold community
+split; arms C 0.05 / 0.5. **Bar:** either arm on v15_nz ≥ +0.0001 (`pool_add_nz`). Expectation: solo ≈ .944, pool 0.
+Prior 4%.
