@@ -1531,3 +1531,9 @@ with a monotone constraint (sign of the training fold's Spearman, |ρ| > .01) on
 risk region cannot fit the non-monotone wiggles a few positives leave (the bottom-quintile positives are where the last
 gain sat). `src/mono_trees.py`, raw columns, arms d4 (lr .05, 1500) and d2 (lr .1, 2000), fixed rounds, community split.
 **Bar:** either arm on v15_nz ≥ +0.0001. Expectation: solo .944-.946, pool 0. Prior 4%.
+
+**PR-56 (11-27 18:25, before the number): under-trained compact LM leg** (weekend-plan item 4, never run because of the
+11-23..25 cuts). Lesson of the day: the weak, early-stopped-by-length RealMLP paid where every stronger variant was absorbed.
+The LM analogue: PR-34's compact label-first distilgpt2 at **2 epochs** (lr 2e-4, no EMA, K=2 val/test), 5-fold community
+split (Kaggle `s6e11-clm-ep2`, ~2 h). The LM epoch trend at pool level was read only at ep5-ep20 on v7 (11-07: ep5 +0.000005
+best). **Bar:** on v15_nz ≥ +0.0001. Expectation: solo ≈ .946, pool +0…+0.00003. Prior 5%.
