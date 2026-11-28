@@ -1648,3 +1648,15 @@ the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) 
 - 15:49 xRFM GPU v2/v3 never left QUEUED (12:13 → 15:48; lastRunTime stays at v1 10:58) while a CPU kernel starts at once → the
   Kaggle GPU pool / quota is the block, not the code. Pushed `s6e11-xrfm-cpu` (same job on CPU, xRFM fit on all fold-train
   positives + 60k negatives, inner 10% holdout); the GPU v3 stays queued in case it starts. Bar unchanged.
+
+### 11-28 status (16:50)
+- **No new best; finals unchanged: pool_v15_nz (#1, OOF 0.952852) + pool_v14d_nz (#2).** ⚠️ The user selects both manually
+  before **11-30 23:59 UTC**.
+- Closed today (all FAIL/null on v15_nz): harvests 54-58 (incl. 26 + 50 community-fold dataset members and an mlp4-profile
+  RealMLP), S18-1 RF/ExtraTrees, S18-2 TabICL zero-shot, S18-3 swap-noise DAE, S18-4 RBF kernel, S18-6 Gaussian copula,
+  fraud-only support (mirror of the zones). Every new *class* (bagged trees, ICL foundation model, label-free representation,
+  kernel smoother, structured generative) is absorbed at −0.00002…0.
+- In flight: S18-5 xRFM, Kaggle `s6e11-xrfm-cpu` (running since 15:48) and GPU `s6e11-xrfm` (queued since 12:13). RESUME:
+  `kaggle kernels output alessandrosanvito/s6e11-xrfm-cpu -p ext/own_xrfm_raw`, assemble `oof_f*.npy` ([idx, pred]) +
+  `test_f*.npy` (mean) into `ext/own_xrfm/xrfm_{oof,test}.npy` (train/test csv are id-sorted), then
+  `POOL_CACHE=results/pool_lab_v15.npz NZ_BASE=0.952852 python src/pool_add_nz.py ext/own_xrfm`.
