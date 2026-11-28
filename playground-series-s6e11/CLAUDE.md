@@ -1660,3 +1660,4 @@ the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) 
   `kaggle kernels output alessandrosanvito/s6e11-xrfm-cpu -p ext/own_xrfm_raw`, assemble `oof_f*.npy` ([idx, pred]) +
   `test_f*.npy` (mean) into `ext/own_xrfm/xrfm_{oof,test}.npy` (train/test csv are id-sorted), then
   `POOL_CACHE=results/pool_lab_v15.npz NZ_BASE=0.952852 python src/pool_add_nz.py ext/own_xrfm`.
+| 17:52 (11-28) | harvest 59 (kernels 12:40-17:50): kanuriviveknag JAX NN (`ext/ko59_conv`; OOF 0.94170, maxcorr 0.91909); rishabhbafna / namanchanana / mzishran = no OOF | on v15_nz **-0.000016** | null |
