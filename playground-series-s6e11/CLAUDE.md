@@ -1673,3 +1673,4 @@ the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) 
 - **In flight:** S18-5 xRFM, GPU `s6e11-xrfm` (running since 20:02, ~1.5 h) and CPU `s6e11-xrfm-cpu` (since 15:48). RESUME with
   `bash logs/xrfm_price.sh s6e11-xrfm gpu` or `bash logs/xrfm_price.sh s6e11-xrfm-cpu cpu` (downloads, assembles, prices on v15).
   Bar ≥ +0.0001 on v15_nz. Submit only at ≥ +0.00005 over v15_nz with paired bootstrap P > .95.
+| 21:14 (11-28) | **S18-5 xRFM** GPU v3 (xrfm 0.4.5 defaults, regression on 0/1, 23 min/fold; `ext/own_xrfm_gpu`) | OOF **.877** (folds .890/.868/.892/.859/.877) | **FAIL** at the 0.93 solo filter: the learned-metric kernel machine is far weaker than any additive member at default settings; the CPU variant (subsampled) can only be weaker → not priced. Kernel class closed (S18-4, S18-5) |
