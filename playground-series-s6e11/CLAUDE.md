@@ -1674,3 +1674,4 @@ the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) 
   Next session (11-29/30): harvest once a day for new community-fold banks only (`POOL_CACHE=results/pool_lab_v15.npz NZ_BASE=0.952852
   src/pool_add_nz.py`); submit only at ≥ +0.00005 over v15_nz with paired bootstrap P > .95.
 | 21:14 (11-28) | **S18-5 xRFM** GPU v3 (xrfm 0.4.5 defaults, regression on 0/1, 23 min/fold; `ext/own_xrfm_gpu`) | OOF **.877** (folds .890/.868/.892/.859/.877) | **FAIL** at the 0.93 solo filter: the learned-metric kernel machine is far weaker than any additive member at default settings; the CPU variant (subsampled) can only be weaker → not priced. Kernel class closed (S18-4, S18-5) |
+- 21:45 last harvest: no new kernels or datasets with OOF since 19:53. Session end.
