@@ -1619,3 +1619,4 @@ Prior 3%.
 | 11-28 10:40 | **S18-1 et_l50** (ExtraTrees, ~12.5 min/fold) | OOF **.93534** | on v15_nz **−0.000015** → FAIL |
 | 11-28 10:42 | S18-2 TabICL raw (tabicl 2.2.0, Kaggle T4×2; 15 min/fold val, +31 min test per fold) | OOF **.94491** (folds .94292/.94646/.94990/.94494/.94051), test = mean of folds 1-2 | pricing on v15_nz → |
 | 11-28 10:50 | **S18-1 rf_l200** | OOF **.93420** | on v15_nz **−0.000002** → FAIL. All three forest arms ≤ 0: bagged deep trees are absorbed; S18-1 closed |
+| 11-28 10:44 | **S18-2 TabICL** priced on v15_nz | **−0.000017** | **FAIL**: the best zero-shot TFM read so far (.9449 solo) is absorbed like TabPFN-3/3.5 and Kumo; TFM class closed |
