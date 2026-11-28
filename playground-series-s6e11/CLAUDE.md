@@ -1633,3 +1633,4 @@ feature metric, tree-partitioned for large n; strong on 2025 tabular benchmarks)
 weak at .926 because it weights all inputs equally, and xRFM learns the metric. Kaggle `s6e11-xrfm`, rank-gauss + one-hot,
 xRFM's tuning on an inner 10% holdout of each training fold, community split. **Bar:** on v15_nz ≥ +0.0001. Expectation:
 solo .940-.946, pool ≤ +0.00002. Prior 3%.
+| 11-28 11:04 | **S18-3 swap-noise DAE** (Kaggle, 20-epoch DAE 0.7 min on 1M rows, head 4 epochs; `ext/own_dae`) | OOF n.15 **.93637** / n.30 **.93647** | on v15_nz −0.000027 / −0.000014 / both −0.000024 → **FAIL**: a label-free representation of the joint x density holds nothing the pool lacks (with PR-19/PR-21, the label-free axis is closed) |
