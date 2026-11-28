@@ -1626,3 +1626,4 @@ Prior 3%.
 ×1 / ×3) of rank-gauss numerics + one-hot, L2 LR (C .1), community split (`src/kernel_leg.py`). A kernel smoother is a class
 never built here. **Bar:** either arm on v15_nz ≥ +0.0001. Expectation: solo .93-.94, pool ≤ 0. Prior 2%.
 | 11-28 11:30 | **S18-4 RBF kernel** (Nystroem 2000 + LR) | rbf_g1 OOF **.926** (folds .9262/.9264/.9282/.9267/.9190); g3 stopped after .9223/.9121 | **FAIL** at the 0.93 solo filter: a 2000-component kernel smoother is far weaker than any additive member here |
+| 11-28 10:57 | harvest 55: megayak target-first LM dataset (11-23 update) — 5-fold small LM = the pooled copy (md5 equal); new **GPT-2 medium, fold 0 only** (`ext/ds55/megalm`) | fold-0 solo medium .94799 vs small .94851, rho .973; inside v15 on fold-0 rows (C .05, floor): +0.000016 / −0.000073 / −0.000068 (nest seeds 7/13/99) | null (as Deotte s6e10 and our 11-03 gpt2-124M: a bigger LM is not a different kind) |
