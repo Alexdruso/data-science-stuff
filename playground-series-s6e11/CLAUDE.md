@@ -1640,3 +1640,4 @@ solo .940-.946, pool ≤ +0.00002. Prior 3%.
 naive Bayes (absorbed, 11-05) and the LM: NB marginals (64 quantile bins / category values) + a per-class Gaussian copula on
 the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) − log P(x|0) + prior (`src/copula_leg.py`).
 **Bar:** either arm on v15_nz ≥ +0.0001. Expectation: solo .935-.942, pool ≤ 0. Prior 2%.
+| 12:10 (11-28) | **S18-6 Gaussian-copula generative** (6 s/fold) | OOF cop_s1 **.93974** / cop_s3 .93932 | on v15_nz −0.000008 / −0.000006 → **FAIL**: linear latent dependence per class is held by the pool |
