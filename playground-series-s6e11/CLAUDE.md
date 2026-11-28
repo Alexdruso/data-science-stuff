@@ -1662,3 +1662,14 @@ the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) 
   `POOL_CACHE=results/pool_lab_v15.npz NZ_BASE=0.952852 python src/pool_add_nz.py ext/own_xrfm`.
 | 17:52 (11-28) | harvest 59 (kernels 12:40-17:50): kanuriviveknag JAX NN (`ext/ko59_conv`; OOF 0.94170, maxcorr 0.91909); rishabhbafna / namanchanana / mzishran = no OOF | on v15_nz **-0.000016** | null |
 | 19:56 (11-28) | harvest 60 (kernels 17:50-19:53): goutamsharma multi-paradigm vault (GLM / LGBM / CatBoost / XGB / PeriodicResNet, `ext/ko60_conv`), 5 new after the .93 filter and dedup; others = baselines and LB ladders | on v15_nz **-0.000021** | null |
+
+### 11-28 hand-off (21:00)
+- **No new best; nothing submitted today.** Finals stay **pool_v15_nz (#1, OOF 0.952852) + pool_v14d_nz (#2, 0.952792)**, both on
+  the board (`submissions/pool_v15_nz.csv`, `pool_v14d_nz.csv`). ⚠️ The user selects both **manually** before **11-30 23:59 UTC**
+  (auto-select = best public = unreliable).
+- Day 18: 6 own pre-registered arms (S18-1..6) and harvests 54-60 (≈ 90 public members, incl. sametsssx's 58-model bank and
+  dimitrios' 16), all ≤ 0 on v15_nz. Final harvest at 20:57: nothing new.
+- Kaggle GPU queue stalled 12:13 → 20:02 (re-pushing did not help; CPU kernels start at once). Plan GPU work early on 11-29/30.
+- **In flight:** S18-5 xRFM, GPU `s6e11-xrfm` (running since 20:02, ~1.5 h) and CPU `s6e11-xrfm-cpu` (since 15:48). RESUME with
+  `bash logs/xrfm_price.sh s6e11-xrfm gpu` or `bash logs/xrfm_price.sh s6e11-xrfm-cpu cpu` (downloads, assembles, prices on v15).
+  Bar ≥ +0.0001 on v15_nz. Submit only at ≥ +0.00005 over v15_nz with paired bootstrap P > .95.
