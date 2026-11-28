@@ -1661,3 +1661,4 @@ the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) 
   `test_f*.npy` (mean) into `ext/own_xrfm/xrfm_{oof,test}.npy` (train/test csv are id-sorted), then
   `POOL_CACHE=results/pool_lab_v15.npz NZ_BASE=0.952852 python src/pool_add_nz.py ext/own_xrfm`.
 | 17:52 (11-28) | harvest 59 (kernels 12:40-17:50): kanuriviveknag JAX NN (`ext/ko59_conv`; OOF 0.94170, maxcorr 0.91909); rishabhbafna / namanchanana / mzishran = no OOF | on v15_nz **-0.000016** | null |
+| 19:56 (11-28) | harvest 60 (kernels 17:50-19:53): goutamsharma multi-paradigm vault (GLM / LGBM / CatBoost / XGB / PeriodicResNet, `ext/ko60_conv`), 5 new after the .93 filter and dedup; others = baselines and LB ladders | on v15_nz **-0.000021** | null |
