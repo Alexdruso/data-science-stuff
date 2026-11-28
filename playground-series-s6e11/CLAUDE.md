@@ -1670,7 +1670,7 @@ the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) 
 - Day 18: 6 own pre-registered arms (S18-1..6) and harvests 54-60 (≈ 90 public members, incl. sametsssx's 58-model bank and
   dimitrios' 16), all ≤ 0 on v15_nz. Final harvest at 20:57: nothing new.
 - Kaggle GPU queue stalled 12:13 → 20:02 (re-pushing did not help; CPU kernels start at once). Plan GPU work early on 11-29/30.
-- **In flight:** S18-5 xRFM, GPU `s6e11-xrfm` (running since 20:02, ~1.5 h) and CPU `s6e11-xrfm-cpu` (since 15:48). RESUME with
-  `bash logs/xrfm_price.sh s6e11-xrfm gpu` or `bash logs/xrfm_price.sh s6e11-xrfm-cpu cpu` (downloads, assembles, prices on v15).
-  Bar ≥ +0.0001 on v15_nz. Submit only at ≥ +0.00005 over v15_nz with paired bootstrap P > .95.
+- S18-5 xRFM closed 21:15 (GPU run OOF .877, FAIL). `s6e11-xrfm-cpu` may still be running: ignore it (subsampled, weaker).
+  Next session (11-29/30): harvest once a day for new community-fold banks only (`POOL_CACHE=results/pool_lab_v15.npz NZ_BASE=0.952852
+  src/pool_add_nz.py`); submit only at ≥ +0.00005 over v15_nz with paired bootstrap P > .95.
 | 21:14 (11-28) | **S18-5 xRFM** GPU v3 (xrfm 0.4.5 defaults, regression on 0/1, 23 min/fold; `ext/own_xrfm_gpu`) | OOF **.877** (folds .890/.868/.892/.859/.877) | **FAIL** at the 0.93 solo filter: the learned-metric kernel machine is far weaker than any additive member at default settings; the CPU variant (subsampled) can only be weaker → not priced. Kernel class closed (S18-4, S18-5) |
