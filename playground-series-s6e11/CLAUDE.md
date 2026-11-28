@@ -1641,5 +1641,5 @@ naive Bayes (absorbed, 11-05) and the LM: NB marginals (64 quantile bins / categ
 the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) − log P(x|0) + prior (`src/copula_leg.py`).
 **Bar:** either arm on v15_nz ≥ +0.0001. Expectation: solo .935-.942, pool ≤ 0. Prior 2%.
 | 12:10 (11-28) | **S18-6 Gaussian-copula generative** (6 s/fold) | OOF cop_s1 **.93974** / cop_s3 .93932 | on v15_nz −0.000008 / −0.000006 → **FAIL**: linear latent dependence per class is held by the pool |
-- 12:35 S18-5 xRFM v1 crashed at predict (float y → regression model, no class converter; fit 24-25 min/fold on a T4). v2 pushed
+- 12:13 S18-5 xRFM v1 crashed at predict (float y → regression model, no class converter; fit 24-25 min/fold on a T4). v2 pushed
   with `predict()` (regression score; AUC needs only the order). Bar unchanged.
