@@ -1621,3 +1621,7 @@ Prior 3%.
 | 11-28 10:50 | **S18-1 rf_l200** | OOF **.93420** | on v15_nz **−0.000002** → FAIL. All three forest arms ≤ 0: bagged deep trees are absorbed; S18-1 closed |
 | 11-28 10:44 | **S18-2 TabICL** priced on v15_nz | **−0.000017** | **FAIL**: the best zero-shot TFM read so far (.9449 solo) is absorbed like TabPFN-3/3.5 and Kumo; TFM class closed |
 | 11-28 11:00 | mirror of the zero-fraud zones: **fraud-only support** (exact values with 0 negatives; numeric tails beyond the negatives' range; flag × cvv × disputes patterns with 0 negatives) | exact values: 2 + 4 values, 5 + 8 positives (chance); tails: 1 positive above the negatives' max velocity; 46 all-fraud flag patterns (185 rows) already ranked ≥ .994 by v15_nz | nothing to lift: the negative branch has no visible truncation holes, and the pool already tops the all-fraud patterns |
+
+**S18-4 (11-28 11:10, before the number): RBF kernel member.** Nystroem RBF features (2000 components, median-heuristic gamma
+×1 / ×3) of rank-gauss numerics + one-hot, L2 LR (C .1), community split (`src/kernel_leg.py`). A kernel smoother is a class
+never built here. **Bar:** either arm on v15_nz ≥ +0.0001. Expectation: solo .93-.94, pool ≤ 0. Prior 2%.
