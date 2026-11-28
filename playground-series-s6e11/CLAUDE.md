@@ -1643,3 +1643,4 @@ the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) 
 | 12:10 (11-28) | **S18-6 Gaussian-copula generative** (6 s/fold) | OOF cop_s1 **.93974** / cop_s3 .93932 | on v15_nz −0.000008 / −0.000006 → **FAIL**: linear latent dependence per class is held by the pool |
 - 12:13 S18-5 xRFM v1 crashed at predict (float y → regression model, no class converter; fit 24-25 min/fold on a T4). v2 pushed
   with `predict()` (regression score; AUC needs only the order). Bar unchanged.
+| 12:46 (11-28) | harvest 57 (kernels 09:20-12:40): yekenot RealMLP pytabkit re-run (OOF .95036 vs pooled .94884, corr .989; `ext/ko57_conv`); kanuriviveknag JAX NN, stepadepp, areebbb/mzishran/dennis ladders = no OOF | on v15_nz **-0.000015** | null |
