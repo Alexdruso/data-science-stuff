@@ -1618,3 +1618,4 @@ Prior 3%.
 | 11-28 10:02 | **S18-1 rf_l50** (`ext/own_forest`, 300 trees, ~8 min/fold at 4 threads) | OOF **.93536** (folds .93343/.93704/.94110/.93580/.92971), maxcorr **.869** | on v15_nz **−0.000018** → FAIL (et_l50, rf_l200 still running): decorrelated like FTT/neg25, and like them adds nothing |
 | 11-28 10:40 | **S18-1 et_l50** (ExtraTrees, ~12.5 min/fold) | OOF **.93534** | on v15_nz **−0.000015** → FAIL |
 | 11-28 10:42 | S18-2 TabICL raw (tabicl 2.2.0, Kaggle T4×2; 15 min/fold val, +31 min test per fold) | OOF **.94491** (folds .94292/.94646/.94990/.94494/.94051), test = mean of folds 1-2 | pricing on v15_nz → |
+| 11-28 10:50 | **S18-1 rf_l200** | OOF **.93420** | on v15_nz **−0.000002** → FAIL. All three forest arms ≤ 0: bagged deep trees are absorbed; S18-1 closed |
