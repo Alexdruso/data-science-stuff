@@ -1615,3 +1615,4 @@ fold of the community split. Never built in s6e11; a representation learnt from 
 `s6e11-dae`, arms noise .15 / .30. **Bar:** either arm on v15_nz ≥ +0.0001. Expectation: solo .935-.944, pool ≤ +0.00002.
 Prior 3%.
 | 11-28 09:45 | harvest 54 priced on v15_nz (`ext/ko54_conv`; rishabh glm .94513 / glm_boost .94878 / lgb3 .94875, sylvie18 .95042; mikhail XGB filtered) | −0.000009 / −0.000029 / −0.000014 / −0.000013, together −0.000022 | null |
+| 11-28 10:02 | **S18-1 rf_l50** (`ext/own_forest`, 300 trees, ~8 min/fold at 4 threads) | OOF **.93536** (folds .93343/.93704/.94110/.93580/.92971), maxcorr **.869** | on v15_nz **−0.000018** → FAIL (et_l50, rf_l200 still running): decorrelated like FTT/neg25, and like them adds nothing |
