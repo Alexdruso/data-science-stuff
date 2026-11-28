@@ -1625,3 +1625,4 @@ Prior 3%.
 **S18-4 (11-28 11:10, before the number): RBF kernel member.** Nystroem RBF features (2000 components, median-heuristic gamma
 ×1 / ×3) of rank-gauss numerics + one-hot, L2 LR (C .1), community split (`src/kernel_leg.py`). A kernel smoother is a class
 never built here. **Bar:** either arm on v15_nz ≥ +0.0001. Expectation: solo .93-.94, pool ≤ 0. Prior 2%.
+| 11-28 11:30 | **S18-4 RBF kernel** (Nystroem 2000 + LR) | rbf_g1 OOF **.926** (folds .9262/.9264/.9282/.9267/.9190); g3 stopped after .9223/.9121 | **FAIL** at the 0.93 solo filter: a 2000-component kernel smoother is far weaker than any additive member here |
