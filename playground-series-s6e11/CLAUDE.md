@@ -1608,3 +1608,9 @@ class that was never built or harvested on community folds. `src/forest_leg.py`,
 fold-1 −0.00005, Kumo absorbed). Kaggle `s6e11-tabicl`, context = all fold-train positives + 90k random negatives, raw 24
 columns, n_estimators 4, 5-fold community split, test = mean of folds 1-2. **Bar:** on v15_nz ≥ +0.0001. Expectation: solo
 .940-.946, pool ≤ 0. Prior 3%.
+
+**S18-3 (11-28 09:50, before the number): swap-noise DAE representation member.** Label-free DAE (3×512 ReLU, swap noise,
+20 epochs) on all 1M train+test rows (rank-gauss numerics + one-hot), frozen; head MLP 1536-256-1, 4 epochs, last epoch, per
+fold of the community split. Never built in s6e11; a representation learnt from the joint x density, not from y. Kaggle
+`s6e11-dae`, arms noise .15 / .30. **Bar:** either arm on v15_nz ≥ +0.0001. Expectation: solo .935-.944, pool ≤ +0.00002.
+Prior 3%.
