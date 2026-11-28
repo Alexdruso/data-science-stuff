@@ -1635,3 +1635,8 @@ xRFM's tuning on an inner 10% holdout of each training fold, community split. **
 solo .940-.946, pool ≤ +0.00002. Prior 3%.
 | 11-28 11:04 | **S18-3 swap-noise DAE** (Kaggle, 20-epoch DAE 0.7 min on 1M rows, head 4 epochs; `ext/own_dae`) | OOF n.15 **.93637** / n.30 **.93647** | on v15_nz −0.000027 / −0.000014 / both −0.000024 → **FAIL**: a label-free representation of the joint x density holds nothing the pool lacks (with PR-19/PR-21, the label-free axis is closed) |
 | 11-28 11:38 | harvest 56 (datasets): next2060 GLM-boost ×4 + RealMLP (11-28), bizziberri digit-TE trees/GLM ×6 (11-24), dimitriostsiakoulias 16 members (11-27; `ext/ds56_conv`, `ext/ds56_dim`), 26 new after dedup | m055 RealMLP (.94911, **maxcorr .945**, the mlp4 profile) alone **−0.000014**; dimitrios group −0.000035; next2060 + bizziberri group −0.000018; all 26 −0.000029 | null: even an mlp4-profile RealMLP from another author adds nothing on v15 |
+
+**S18-6 (11-28 11:45, before the number): class-conditional Gaussian-copula member.** A structured generative model between
+naive Bayes (absorbed, 11-05) and the LM: NB marginals (64 quantile bins / category values) + a per-class Gaussian copula on
+the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) − log P(x|0) + prior (`src/copula_leg.py`).
+**Bar:** either arm on v15_nz ≥ +0.0001. Expectation: solo .935-.942, pool ≤ 0. Prior 2%.
