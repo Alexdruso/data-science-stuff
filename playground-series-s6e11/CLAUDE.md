@@ -1591,3 +1591,20 @@ length" is the one pattern that ever paid (RealMLP ep4). Same job, reads at 100 
 `s6e11-cat-short`). **Bar:** any read on v15_nz ≥ +0.0001. Expectation: solo .935-.942, pool ≤ 0. Prior 2%.
 | 11-27 21:18 | **PR-59 exact-value CatBoost short** (`ext/own_catshort`) | OOF n100 .93980 / n200 .94267 / n300 .94367 | on v15_nz −0.000019 / −0.000014 / −0.000020 → **FAIL**: weak-by-length does not transfer to CatBoost either |
 - Day 17 total: 13 pre-registered arms, all FAIL. Finals unchanged: **pool_v15_nz (#1) + pool_v14d_nz (#2)** — select manually.
+
+## Day 18 (2026-11-28)
+- Session 09:17 → 22:00 (user: "until 10pm, goal is winning"; keep load low). PC had rebooted overnight (up 13 min at start).
+  LB top 0.97051 (probing). Kaggle GPU quota reset today.
+- Harvest 54 (`ext/ko54`, 10 kernels since 11-27 20:37): rishabhbhartiya TE+GLM-b own OOF (glm / glm_boost / lgb3), sylvie23 v18
+  GLM-as-feature OOF, mikhailnaumov XGB npy; duypruoi RF/MLP/LGBM, debshibaditya, inderpsingh = no files. → `ext/ko54_conv`.
+
+**S18-1 (11-28 09:25, before the number): bagged deep-tree member.** Every tree in the pool is boosted. A RandomForest /
+ExtraTrees member (deep trees grown independently, then averaged; leaf frequencies, not additive margins) is an estimator
+class that was never built or harvested on community folds. `src/forest_leg.py`, raw columns one-hot, 300 trees, arms rf_l50
+(min leaf 50, mtry .33), et_l50 (ExtraTrees, leaf 50, mtry .5), rf_l200; CPU 4 threads. **Bar:** any arm on v15_nz ≥ +0.0001
+(`POOL_CACHE=results/pool_lab_v15.npz NZ_BASE=0.952852 src/pool_add_nz.py`). Expectation: solo .935-.942, pool ≤ +0.00002. Prior 3%.
+
+**S18-2 (11-28 09:30, before the number): TabICL zero-shot.** The ICL foundation-model class that was never priced (TabPFN-3/3.5
+fold-1 −0.00005, Kumo absorbed). Kaggle `s6e11-tabicl`, context = all fold-train positives + 90k random negatives, raw 24
+columns, n_estimators 4, 5-fold community split, test = mean of folds 1-2. **Bar:** on v15_nz ≥ +0.0001. Expectation: solo
+.940-.946, pool ≤ 0. Prior 3%.
