@@ -1704,3 +1704,4 @@ rest above them by base), `spec_all` = specialist applied to every row. `src/reg
   Storyteller (≈30 T4-h, a seed of masa's pooled member, prior 2%) — awaiting the user's call.
 | 13:45 (11-29) | harvest 66: farhan V5 re-run only (no OOF) | — | null |
 | 14:45 (11-29) | harvest 67: mfundosisulu multi-seed LGBM (no output files), rishabhbafna 'beginner to SOTA' LB ladder | — | null |
+| 15:45 (11-29) | harvest 68: yekenot RealMLP re-run (OOF .95039, corr **.9996** with the ko57 copy already priced −0.000015), rishabhbafna LB 0.95798 ladders, ate111 | — | null (duplicate) |
