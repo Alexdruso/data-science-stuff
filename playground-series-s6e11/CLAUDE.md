@@ -1709,3 +1709,4 @@ rest above them by base), `spec_all` = specialist applied to every row. `src/reg
 | 17:45 (11-29) | harvest 70: dhananjayk2609 Part 3 re-run (new wide_stack .952662 / wide_mix .952667, stacks only), mzishran / dennis / ngoxuanhau ladders | post-blend with v15_nz best w .2 **+0.000012** | null (below the +0.00005 bar) |
 | 18:40 (11-29) | harvest 71: kalidenaiarys public-reference blend, luthfi forensics, ate111 re-runs | — | null (no community-fold OOF) |
 | 19:40 (11-29) | harvest 72: mzishran rank-correction ladder, parthsarnobat CatBoost baseline | — | null |
+| 20:40 (11-29) | harvest 73: shakilanowersamrat LGBM baseline, pablodiegoo starter | — | null |
