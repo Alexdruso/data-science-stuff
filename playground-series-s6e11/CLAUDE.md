@@ -1710,3 +1710,14 @@ rest above them by base), `spec_all` = specialist applied to every row. `src/reg
 | 18:40 (11-29) | harvest 71: kalidenaiarys public-reference blend, luthfi forensics, ate111 re-runs | — | null (no community-fold OOF) |
 | 19:40 (11-29) | harvest 72: mzishran rank-correction ladder, parthsarnobat CatBoost baseline | — | null |
 | 20:40 (11-29) | harvest 73: shakilanowersamrat LGBM baseline, pablodiegoo starter | — | null |
+| 21:27 (11-29) | harvest 74 (final): mathsonchain re-run only | — | null |
+
+### 11-29 hand-off (21:30)
+- **No new best; nothing submitted today.** Finals stay **pool_v15_nz (#1, OOF 0.952852) + pool_v14d_nz (#2, 0.952792)**;
+  files re-audited 09:45 (ids = sample order, no NaN, 15,312 zone rows floored, Spearman .9996). ⚠️ The user selects both
+  **manually** before **11-30 23:59 UTC** (auto-select = best public = unreliable).
+- Day 19: S19-1 low-region specialist FAIL; post-blends with 7 public nested stacks ≤ +0.000023; harvests 61-74 (≈ 60 kernels,
+  3 OOF datasets) all null or duplicates. Best documented honest public stack ≈ 0.95273-0.95277 (mathsonchain), i.e. v15_nz
+  ≈ +0.00008 above it; the private-split AUC sd (~4k positives) is ~10× that gap.
+- GPT-2-small 5-fold Storyteller (≈30 T4-h, prior 2%) offered 12:50, not approved → lapsed (cannot finish by the deadline).
+- 11-30: only a harvest for last-day community-fold banks is left; submit only at ≥ +0.00005 over v15_nz with bootstrap P > .95.
