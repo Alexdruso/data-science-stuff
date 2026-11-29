@@ -1675,3 +1675,12 @@ the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) 
   src/pool_add_nz.py`); submit only at ≥ +0.00005 over v15_nz with paired bootstrap P > .95.
 | 21:14 (11-28) | **S18-5 xRFM** GPU v3 (xrfm 0.4.5 defaults, regression on 0/1, 23 min/fold; `ext/own_xrfm_gpu`) | OOF **.877** (folds .890/.868/.892/.859/.877) | **FAIL** at the 0.93 solo filter: the learned-metric kernel machine is far weaker than any additive member at default settings; the CPU variant (subsampled) can only be weaker → not priced. Kernel class closed (S18-4, S18-5) |
 - 21:45 last harvest: no new kernels or datasets with OOF since 19:53. Session end.
+
+## Day 19 (2026-11-29)
+- Session 09:39 → 22:00 (user: "until 10pm, goal is winning"; keep load low). PC had rebooted again (up 4 min at start).
+- Harvest 61 (`nb/ko61`, `ext/ko61`, 12 kernels since 11-28 19:53): mikhailnaumov XGB2_12 (md5 = the pooled copy), areebbb
+  `n29_support_oof` (= avazaku's support distance, S17-1 closed), huyenah / adilshamim8 / kava1 / carlodavid / namkhanh /
+  sanikamal / raj0321 / dennis / monya1 / logeshwari = no OOF files or LB ladders. mathsonchain's 11-28 write-up: their
+  finals = rank mean of public wide stacks (Yash, goodpjw, Davut, Samet) + Z1/Z3, CV ≈ 0.95273-0.95277 → **v15_nz (.952852)
+  is ≈ +0.00008 above the best documented honest public stack.** → null
+| 09:55 (11-29) | post-blend of v15_nz OOF (rank-logit z-mean, Z1+Z3 floored) with nested public stacks: v14d_nz, goodpjw wide (.952542), sameer wide (.952608), am fortress (.952598), ko32 stack (.952347), w .1-.5 | best fortress w .2 **+0.000023**, all others ≤ +0.000003 | null (corr .984, below the +0.00005 finals bar, w picked in-sample) |
