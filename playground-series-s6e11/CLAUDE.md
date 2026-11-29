@@ -1707,3 +1707,4 @@ rest above them by base), `spec_all` = specialist applied to every row. `src/reg
 | 15:45 (11-29) | harvest 68: yekenot RealMLP re-run (OOF .95039, corr **.9996** with the ko57 copy already priced −0.000015), rishabhbafna LB 0.95798 ladders, ate111 | — | null (duplicate) |
 | 16:45 (11-29) | harvest 69: areebbb 'small rank shift' LB 0.95799 (LB ladder), ate111, obiaf88 re-runs | — | null |
 | 17:45 (11-29) | harvest 70: dhananjayk2609 Part 3 re-run (new wide_stack .952662 / wide_mix .952667, stacks only), mzishran / dennis / ngoxuanhau ladders | post-blend with v15_nz best w .2 **+0.000012** | null (below the +0.00005 bar) |
+| 18:40 (11-29) | harvest 71: kalidenaiarys public-reference blend, luthfi forensics, ate111 re-runs | — | null (no community-fold OOF) |
