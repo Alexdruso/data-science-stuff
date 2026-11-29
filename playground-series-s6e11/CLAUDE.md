@@ -1684,3 +1684,13 @@ the normal scores of numerics and flags (shrinkage .1 / .3), score = log P(x|1) 
   finals = rank mean of public wide stacks (Yash, goodpjw, Davut, Samet) + Z1/Z3, CV ≈ 0.95273-0.95277 → **v15_nz (.952852)
   is ≈ +0.00008 above the best documented honest public stack.** → null
 | 09:55 (11-29) | post-blend of v15_nz OOF (rank-logit z-mean, Z1+Z3 floored) with nested public stacks: v14d_nz, goodpjw wide (.952542), sameer wide (.952608), am fortress (.952598), ko32 stack (.952347), w .1-.5 | best fortress w .2 **+0.000023**, all others ≤ +0.000003 | null (corr .984, below the +0.00005 finals bar, w picked in-sample) |
+| 09:50 (11-29) | harvest 62 (datasets): monya1 "34-model LM+GBDT+NN OOF stack" (one stacked column, `ext/ds62_conv/monya34`, OOF .95180, maxcorr .991) | on v15_nz **−0.000012** | null |
+
+**S19-1 (11-29 10:05, before the number): low-region specialist base learner.** mlp4's whole gain sits on the bottom-quintile
+("ordinary-looking") positives (11-26 diagnostic); every move aimed at that region so far was a *stacker* move (S16-1 weights,
+S16-2 gate, two-region, focused fit: all FAIL). A *base* learner trained only on the low region has not been built. Per outer
+fold of the community split: an in-fold base LightGBM (4 leaves, 800 rounds, raw), cross-fitted on two halves of fold-train
+for honest training-row scores; region R = base score < the 85th percentile of fold-train; specialist LightGBM (8 leaves,
+lr .03, 1000 rounds, fixed) on the fold-train rows in R. Arms: `spec_comp` = composite ranking (R rows by specialist, the
+rest above them by base), `spec_all` = specialist applied to every row. `src/region_specialist.py`, CPU 4 threads.
+**Bar:** either arm on v15_nz ≥ +0.0001. Expectation: specialist AUC inside R ≈ base's, pool ≈ 0. Prior 3%.
