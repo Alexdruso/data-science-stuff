@@ -1705,3 +1705,4 @@ rest above them by base), `spec_all` = specialist applied to every row. `src/reg
 | 13:45 (11-29) | harvest 66: farhan V5 re-run only (no OOF) | — | null |
 | 14:45 (11-29) | harvest 67: mfundosisulu multi-seed LGBM (no output files), rishabhbafna 'beginner to SOTA' LB ladder | — | null |
 | 15:45 (11-29) | harvest 68: yekenot RealMLP re-run (OOF .95039, corr **.9996** with the ko57 copy already priced −0.000015), rishabhbafna LB 0.95798 ladders, ate111 | — | null (duplicate) |
+| 16:45 (11-29) | harvest 69: areebbb 'small rank shift' LB 0.95799 (LB ladder), ate111, obiaf88 re-runs | — | null |
