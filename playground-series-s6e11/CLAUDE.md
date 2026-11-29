@@ -1697,3 +1697,8 @@ rest above them by base), `spec_all` = specialist applied to every row. `src/reg
 | 10:00 (11-29) | **S19-1 low-region specialist** (`ext/own_regspec`, ~43 s/fold; R = 85% of rows holding only ~1.1k training positives) | inside R: specialist .786-.800 vs base .796-.828 on every fold; OOF spec_comp **.94465** / spec_all .93493 | on v15_nz −0.000022 / −0.000023 → **FAIL**: cutting the training set to the low region throws away the positives that shape the low-region boundary; base-learner region focus closes with the stacker routes |
 | 10:50 (11-29) | harvest 63: sanikamal GBDT OOF dataset (CatBoost / LGBM tuned / untuned / XGB, .9459-.9478, maxcorr ≥ .988; `ext/ds63`); rishabhbafna digit-forensics, huypenguin LGBM = no OOF | on v15_nz **−0.000015** | null |
 | 11:50 (11-29) | harvest 64 (kernels 10:45-11:47): mathsonchain write-up re-run (submission only), luthfi forensics, obiaf88, areebbb ladder (LB 0.95793), farhan, rishabhbafna = no OOF | — | null |
+| 12:48 (11-29) | harvest 65: casati8 fastai fold (submission only), areebbb ladder 0.95794 | — | null |
+- 12:50 user challenged "nothing found — more compute must help". Answer from the log: every compute lever was priced in the
+  pool and absorbed (10-fold refits LM/RealMLP, K=16 orders, GPT-2 medium, seed averaging, TFMs, epoch sweeps; ~300 public
+  members ≤ 0 since 11-20); SIM ceiling = shared estimation error of 11.7k positives. Offered: own 5-fold GPT-2-small
+  Storyteller (≈30 T4-h, a seed of masa's pooled member, prior 2%) — awaiting the user's call.
