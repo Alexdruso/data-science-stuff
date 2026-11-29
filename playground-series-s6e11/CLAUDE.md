@@ -1694,3 +1694,4 @@ for honest training-row scores; region R = base score < the 85th percentile of f
 lr .03, 1000 rounds, fixed) on the fold-train rows in R. Arms: `spec_comp` = composite ranking (R rows by specialist, the
 rest above them by base), `spec_all` = specialist applied to every row. `src/region_specialist.py`, CPU 4 threads.
 **Bar:** either arm on v15_nz ≥ +0.0001. Expectation: specialist AUC inside R ≈ base's, pool ≈ 0. Prior 3%.
+| 10:00 (11-29) | **S19-1 low-region specialist** (`ext/own_regspec`, ~43 s/fold; R = 85% of rows holding only ~1.1k training positives) | inside R: specialist .786-.800 vs base .796-.828 on every fold; OOF spec_comp **.94465** / spec_all .93493 | on v15_nz −0.000022 / −0.000023 → **FAIL**: cutting the training set to the low region throws away the positives that shape the low-region boundary; base-learner region focus closes with the stacker routes |
