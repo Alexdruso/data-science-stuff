@@ -1702,3 +1702,4 @@ rest above them by base), `spec_all` = specialist applied to every row. `src/reg
   pool and absorbed (10-fold refits LM/RealMLP, K=16 orders, GPT-2 medium, seed averaging, TFMs, epoch sweeps; ~300 public
   members ≤ 0 since 11-20); SIM ceiling = shared estimation error of 11.7k positives. Offered: own 5-fold GPT-2-small
   Storyteller (≈30 T4-h, a seed of masa's pooled member, prior 2%) — awaiting the user's call.
+| 13:45 (11-29) | harvest 66: farhan V5 re-run only (no OOF) | — | null |
