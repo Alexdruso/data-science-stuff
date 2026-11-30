@@ -1721,3 +1721,19 @@ rest above them by base), `spec_all` = specialist applied to every row. `src/reg
   ≈ +0.00008 above it; the private-split AUC sd (~4k positives) is ~10× that gap.
 - GPT-2-small 5-fold Storyteller (≈30 T4-h, prior 2%) offered 12:50, not approved → lapsed (cannot finish by the deadline).
 - 11-30: only a harvest for last-day community-fold banks is left; submit only at ≥ +0.00005 over v15_nz with bootstrap P > .95.
+
+## Day 20 (2026-11-30, deadline 23:59 UTC)
+- Session 08:51 → 22:00 (user: "until 10pm, goal is winning"; keep load low). Uptime 51 min at start (another reboot overnight).
+- Harvest 75 (`nb/ko75`, 12 kernels 11-29 21:27 → 11-30 07:40): mzishran / mobeenfatimah rank corrections, dennis rank fusion,
+  areebbb small-rank-shift (hash-matched public submissions + 0.72·delta ladder), kirikiti FE stack / kava1 / huyenah /
+  josephnehrenz / logeshwari / amansharma / toshiboya / augustindinh = own-seed folds or no OOF files; no new datasets since
+  11-29 09:06 → null.
+
+**S20-1 (11-30 09:20, before the number): label-noise-robust stacker.** The meta LR is fit by plain log-loss, so the few
+"ordinary-looking" positives (the low-consensus region) and the high-score negatives pull the weights hard. If part of
+them are label noise from the generator (GReaT samples the label first, at temperature ~0.7), a forward-corrected
+likelihood P(y=1|x) = a + (1 − a − b)·σ(w·x + c) caps their gradient. A robust stacker was never fit here (S7-3 pairwise,
+S17-7 elastic net, S16-1 reweighting are different). `src/robust_stack.py`: same v15 cache, nested split (seeds 7/13/99),
+non-zone fit, Z1∪Z3 floor, L2 matched to sklearn C .01; arms (a, b) ∈ {(0, .05), (0, .15), (.002, 0), (.002, .1)}.
+**Bar:** any arm ≥ +0.0001 over v15_nz 0.952852 and paired bootstrap P > .95. Expectation: ≤ ±0.00002 (the log-loss LR is
+already the right combiner for near-logistic signal). Prior 3%.
