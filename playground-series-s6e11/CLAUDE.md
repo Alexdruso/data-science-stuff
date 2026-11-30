@@ -1793,3 +1793,15 @@ split / C .01 / floor. `src/iso_stack.py`. **Bar:** ≥ +0.0001 over v15_nz, boo
 | 18:58 (11-30) | harvest 84: francescoalbanese GBDT v1.2 archive (CatBoost/LGBM/XGB, seed 42, split may be 3-fold → not certainly community folds; `ext/ko84_conv`, OOF .9450/.9445/.9406, maxcorr ≥ .947); goutamsharma vault re-run (corr 1.0/.998 with harvest 60 = duplicate); narsil / georgymamarin re-runs | francescoalbanese 3 on v15_nz **−0.000017** | null |
 | 19:58 (11-30) | harvest 85: only francescoalbanese GBDT v1.2 re-run (18:09; priced in harvest 84) | — | null |
 | 20:58 (11-30) | harvest 86: cartoonistbeard EDA + XGB blend (`ext/ko86_conv`, OOF .95179, maxcorr only .951 → folds unverified), evgendvorkin "wide LM stack OOF .952766" (no output files) | cartoon on v15_nz **−0.000027** | null |
+| 22:17 (11-30) | harvest 87 (final): francescoalbanese GBDT re-run only (priced in harvest 84) | — | null |
+
+### 11-30 hand-off (22:20) — final session
+- **No new best; nothing submitted today.** Finals stay **pool_v15_nz (#1, OOF 0.952852) + pool_v14d_nz (#2, 0.952792)**,
+  both on the board. ⚠️ The user selects both **manually** before **11-30 23:59 UTC (00:59 CET)**: auto-select = best public
+  = unreliable.
+- Day 20: six own pre-registered arms all FAIL (S20-1 robust stacker, S20-2 spectral truncation, S20-3 TAN, S20-4 GAM stacker,
+  S20-5 orig derived-column residuals, S20-6 isotonic member transform). Harvests 75-87 (≈ 40 kernels) null. The public
+  "verified zero-fraud cells" (+0.0002 public claim) priced nested at −0.002. Finals #2 re-checked by hedge value; the one
+  higher-hedge candidate (fortress blend) has an off-surface test file → unchanged.
+- Package: `kaggle.compare.finals_hedge_value` + `oof_test_corr_drift` (tests, gate green); the select-finals skill uses them.
+- Post-mortem (after private LB): compare v15_nz / v14d_nz private vs public; check whether the zone floor and mlp4 held up.
