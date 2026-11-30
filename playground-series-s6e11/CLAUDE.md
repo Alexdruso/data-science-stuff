@@ -1748,3 +1748,10 @@ on them. Arms k ∈ {10, 20, 40, 80}. Same nested split / non-zone fit / floor a
 (the S7-2 clustered stacker lost: differences between near-duplicates carry signal, which truncation also throws away).
 Prior 4%.
 | 09:55 (11-30) | **S20-2 spectral-truncation stacker** (`src/spectral_stack.py`, PCA on standardized members per nested split) | k 10/20/40/80 best C: .952164 / .952677 / .952765 / **.952810**; full rank k 187 (control) .952791 / .952785 | **FAIL**: monotone in k, no interior optimum; k 80 = control +0.00002, v15_nz −0.00004. The tail components carry signal (as S7-2). The tol-stop "gain" of S20-1 is not a spectral effect; leave the stacker as is |
+
+**S20-3 (11-30 10:05, before the number): tree-augmented naive Bayes member.** A discrete class-conditional Chow-Liu tree
+(TAN: one spanning tree maximising I(Xi; Xj | Y), class-specific CPTs P(xi | x_parent, y) smoothed toward P(xi | y)), on
+numerics in B quantile bins + categoricals + flags; score = prior log-odds + Σ log-ratio terms. A generative model with
+*nonlinear* pairwise dependence, between NB (absorbed 11-05) and the Gaussian copula (S18-6, linear latent dependence,
+−0.000008). `src/tan_leg.py`, community folds, arms B 16 / 32 (α 10). **Bar:** either arm on v15_nz ≥ +0.0001.
+Expectation: solo .935-.942, pool ≤ 0. Prior 2%.
