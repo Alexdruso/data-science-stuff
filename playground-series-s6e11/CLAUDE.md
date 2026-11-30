@@ -1782,3 +1782,4 @@ member → logit of its isotonic calibration P(y | member), fitted inside each n
 clipped at [1e-5, 1−1e-5], plus the rank-logit column kept as well (arm `iso+rl`) or replaced (arm `iso`). Same nested
 split / C .01 / floor. `src/iso_stack.py`. **Bar:** ≥ +0.0001 over v15_nz, bootstrap P > .95. Expectation: iso ≈ −0.0001
 (step functions), iso+rl ≈ 0. Prior 2%.
+| 12:35 (11-30) | **S20-6 isotonic-logit transform** (`src/iso_stack.py`) | iso **.952666** / iso+rl .952488 | **FAIL** −0.00019 / −0.00036: in-split isotonic steps overfit the tails (few positives per step), doubling the columns overfits more. With raw logits and within-fold ranks, the member-transform axis is closed: global rank-logit stays |
