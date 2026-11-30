@@ -14,9 +14,12 @@ from data_science_stuff.kaggle.blending import (
     optimize_blend_weights,
 )
 from data_science_stuff.kaggle.compare import (
+    FinalsHedge,
     HonestBlend,
+    finals_hedge_value,
     honest_blend_delta,
     honest_blend_score,
+    oof_test_corr_drift,
     paired_seed_deltas,
 )
 from data_science_stuff.kaggle.cv import (
@@ -136,6 +139,7 @@ __all__ = [
     "CompetitionDirs",
     "DecisionLayer",
     "ExternalPredictions",
+    "FinalsHedge",
     "FitFoldFn",
     "HonestBlend",
     "Matrix",
@@ -169,6 +173,7 @@ __all__ = [
     "cuda_cleanup_callback",
     "decay_exponent",
     "diversity_report",
+    "finals_hedge_value",
     "find_prereg",
     "fit_cost_matrix",
     "floor_rows",
@@ -199,6 +204,7 @@ __all__ = [
     "migrate_npy",
     "nested_lr_stack",
     "normalize_weights",
+    "oof_test_corr_drift",
     "optimize_blend_weights",
     "optimize_thresholds",
     "paired_seed_deltas",

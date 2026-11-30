@@ -1,6 +1,6 @@
 """Comparing experiment arms: seed-paired deltas and honest split-half blend reads.
 
-Two reads every campaign rebuilt by hand:
+Reads every campaign rebuilt by hand:
 
 - :func:`paired_seed_deltas` (s6e8 ``run_arm.compare``): each arm's score
   minus the baseline's **at the same seed**. Pairing cancels the seed-to-seed
@@ -10,7 +10,11 @@ Two reads every campaign rebuilt by hand:
   weight is fit on one half of the rows and scored on the other. A weight fit
   and scored on the same rows always finds *some* gain.
 
-These answer "is the delta there at all". To decide *why* a delta exists
+- :func:`finals_hedge_value` / :func:`oof_test_corr_drift` (s6e11 finals):
+  what a second final adds next to the first (E[max(A, B)] - E[A]), and whether
+  a candidate's test file lives on the same surface as its OOF.
+
+The first three answer "is the delta there at all". To decide *why* a delta exists
 (information vs selection noise vs variance reduction) use
 :func:`data_science_stuff.kaggle.screening.screen_mechanism`.
 """
@@ -23,6 +27,8 @@ from typing import Any, NamedTuple
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
+from scipy.special import logit
+from scipy.stats import norm, rankdata
 from sklearn.metrics import roc_auc_score
 
 from data_science_stuff.kaggle.blending import ScoreFn
@@ -153,3 +159,106 @@ def honest_blend_delta(
     with_new = honest_blend_score(y, base, new, **kwargs)
     with_old = honest_blend_score(y, base, old, **kwargs)
     return with_new.score - with_old.score
+
+
+class FinalsHedge(NamedTuple):
+    """Hedge value of a second final ``b`` next to a first final ``a``.
+
+    ``delta`` is AUC(b) - AUC(a) on the full OOF; ``sd_private`` the bootstrap sd
+    of that paired delta scaled to the private-split size; ``hedge`` is
+    E[max(A, B)] - E[A] on the private split under a normal approximation.
+    """
+
+    delta: float
+    sd_private: float
+    hedge: float
+
+
+def finals_hedge_value(
+    y: NDArray[Any],
+    a: NDArray[np.float64],
+    b: NDArray[np.float64],
+    *,
+    n_private: int,
+    n_boot: int = 100,
+    seed: int = 0,
+) -> FinalsHedge:
+    """Expected private gain of submitting ``b`` as the second final next to ``a``.
+
+    Kaggle scores the better of the two finals, so the second slot is worth
+    E[max(A, B)] - E[A] = s·φ(δ/s) + δ·Φ(δ/s), where δ is the OOF delta of B over A
+    and s the sd of the paired private delta. The sd is the stratified bootstrap
+    sd of the paired OOF delta, scaled by sqrt(n_oof / n_private).
+
+    s6e11 lesson: a near-copy of the first final (rank corr .9994) is worth almost
+    nothing (+0.000006), and a more decorrelated file can be worth 5x more at an
+    equal mean. Run :func:`oof_test_corr_drift` on any candidate before trusting
+    its hedge value, because the value is only as good as the candidate's test file.
+
+    Args:
+        y: Binary OOF labels.
+        a: OOF predictions of the first final.
+        b: OOF predictions of the candidate second final.
+        n_private: Rows in the private split (e.g. 80% of the test rows).
+        n_boot: Bootstrap draws (positives and negatives resampled separately).
+        seed: Bootstrap seed.
+
+    Returns:
+        :class:`FinalsHedge`.
+    """
+    y = np.asarray(y).astype(int)
+    rng = np.random.default_rng(seed)
+    pos, neg = np.where(y == 1)[0], np.where(y == 0)[0]
+    deltas: list[float] = []
+    for _ in range(n_boot):
+        idx = np.r_[rng.choice(pos, len(pos)), rng.choice(neg, len(neg))]
+        deltas.append(
+            float(roc_auc_score(y[idx], b[idx]) - roc_auc_score(y[idx], a[idx]))
+        )
+    delta = float(roc_auc_score(y, b) - roc_auc_score(y, a))
+    sd = float(np.std(deltas) * np.sqrt(len(y) / n_private))
+    if sd == 0.0:
+        return FinalsHedge(delta, sd, max(delta, 0.0))
+    hedge = sd * norm.pdf(delta / sd) + delta * norm.cdf(delta / sd)
+    return FinalsHedge(delta, sd, float(hedge))
+
+
+def oof_test_corr_drift(
+    oof: Mapping[str, NDArray[np.float64]],
+    test: Mapping[str, NDArray[np.float64]],
+) -> pd.DataFrame:
+    """Pairwise rank-logit correlation of prediction files on OOF vs on test.
+
+    A file whose test predictions were made the same way as its OOF keeps (or
+    slightly raises: fold-averaged test files are smoother) its correlation with
+    the other files on test. A file whose correlation *drops* on test against every
+    other file is off-surface: its test side was built differently (other models,
+    other refit, a ladder step), so any OOF-based number about it does not transfer.
+    s6e11: a public "fortress" stack dropped .9840 → .9757 vs our stack and .9965 →
+    .9880 vs its near-twin, while every other file held or rose.
+
+    Args:
+        oof: ``{name: oof_pred}``, all aligned on the same train rows.
+        test: ``{name: test_pred}``, same names, aligned on the same test rows.
+
+    Returns:
+        One row per pair: ``a``, ``b``, ``corr_oof``, ``corr_test``, ``drift``
+        (test - oof), sorted by ``drift`` ascending (most suspicious first).
+    """
+
+    def rl(v: NDArray[np.float64]) -> NDArray[np.float64]:
+        return np.asarray(logit((rankdata(v) - 0.5) / len(v)), dtype=np.float64)
+
+    names = list(oof)
+    ro = {k: rl(np.asarray(oof[k], float)) for k in names}
+    rt = {k: rl(np.asarray(test[k], float)) for k in names}
+    rows = []
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            co = float(np.corrcoef(ro[a], ro[b])[0, 1])
+            ct = float(np.corrcoef(rt[a], rt[b])[0, 1])
+            rows.append(
+                {"a": a, "b": b, "corr_oof": co, "corr_test": ct, "drift": ct - co}
+            )
+    cols = ["a", "b", "corr_oof", "corr_test", "drift"]
+    return pd.DataFrame(rows, columns=cols).sort_values("drift").reset_index(drop=True)

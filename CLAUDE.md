@@ -23,7 +23,8 @@ A Python monorepo containing:
   frequency features, rank-gauss, Fourier features), `stacking` (`stack_oof`, Caruana
   selection, per-base ridge calibration, public-notebook OOF loading; binary pool stacking from
   s6e11: `logit`, `rank_logit`, `nested_lr_stack` (with `fit_mask`), `floor_rows`, `load_oof_banks`), `compare` (seed-paired
-  arm deltas, honest split-half blend reads), `screening` (the M-slope mechanism instrument,
+  arm deltas, honest split-half blend reads; finals hedge value E[max(A,B)]−E[A] and OOF→test
+  correlation drift for off-surface test files, from s6e11), `screening` (the M-slope mechanism instrument,
   from s6e7), `shift` (adversarial validation, mask-mechanism diagnostics, uniform re-mask
   repair, from s6e7), `models` (MLP scaffold, RealMLP-TD, swap-noise DAE, imbalance losses),
   and the results layer: `predictions` (keyed parquet OOF/test files that carry `id` + `fold`),
