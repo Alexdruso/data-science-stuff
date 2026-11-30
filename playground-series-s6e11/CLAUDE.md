@@ -1757,3 +1757,10 @@ numerics in B quantile bins + categoricals + flags; score = prior log-odds + Σ 
 Expectation: solo .935-.942, pool ≤ 0. Prior 2%.
 | 10:15 (11-30) | **S20-3 TAN** (`src/tan_leg.py`, 4 s/fold; `ext/own_tan`) | OOF B16 **.93824** (maxcorr .930), B32 .92880 (sparser pair tables, below the .93 filter) | B16 on v15_nz **−0.000021** → **FAIL**: discrete nonlinear pairwise class-conditional dependence is in the pool (with S18-6 and GA²M, the structured-generative axis is closed) |
 | 10:58 (11-30) | harvest 76: huyenah CatBoost/TE stack (`ext/ko76_conv`, LR over glm_te / glmboost_te / lgb+xgb digit-TE, OOF .95059, community folds verified, maxcorr .995); sofiagilka imbalance methods (3-fold own seed), mobeenfatimah tail-weighted rank blend, casati8 / areebbb / kalidenaiarys / kirikiti / ate111 re-runs = no OOF | on v15_nz **−0.000006** | null |
+
+**S20-4 (11-30 11:05, before the number): GAM stacker.** The free LR treats each rank-logit member linearly; nonlinear member
+terms were only tried on the 9-member stack_v5 (11-03, flat). Here: the 20 members with the largest |coef| in a full-pool
+C .01 fit get a cubic B-spline basis (5 quantile knots) added next to their linear column; the rest stay linear. Same
+nested split / non-zone fit / floor. `src/gam_stack.py`, arms C .01 / .003. **Bar:** ≥ +0.0001 over v15_nz 0.952852,
+bootstrap P > .95. Expectation: ±0.00003 (rank-logit columns of a well-calibrated pool are near-linear in the log-odds).
+Prior 3%.
