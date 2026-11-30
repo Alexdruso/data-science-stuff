@@ -1764,3 +1764,4 @@ C .01 fit get a cubic B-spline basis (5 quantile knots) added next to their line
 nested split / non-zone fit / floor. `src/gam_stack.py`, arms C .01 / .003. **Bar:** ≥ +0.0001 over v15_nz 0.952852,
 bootstrap P > .95. Expectation: ±0.00003 (rank-logit columns of a well-calibrated pool are near-linear in the log-odds).
 Prior 3%.
+| 11:30 (11-30) | **S20-4 GAM stacker** (`src/gam_stack.py`; linear control in the same run reproduces v15_nz **.952852** exactly) | spline top-20 C .01 **.952722** / C .003 .952753 | **FAIL** −0.00013 / −0.00010: per-member nonlinearity overfits; the rank-logit columns are already on the right scale (with 11-03, the nonlinear-stacker axis is closed) |
