@@ -1756,3 +1756,4 @@ numerics in B quantile bins + categoricals + flags; score = prior log-odds + Σ 
 −0.000008). `src/tan_leg.py`, community folds, arms B 16 / 32 (α 10). **Bar:** either arm on v15_nz ≥ +0.0001.
 Expectation: solo .935-.942, pool ≤ 0. Prior 2%.
 | 10:15 (11-30) | **S20-3 TAN** (`src/tan_leg.py`, 4 s/fold; `ext/own_tan`) | OOF B16 **.93824** (maxcorr .930), B32 .92880 (sparser pair tables, below the .93 filter) | B16 on v15_nz **−0.000021** → **FAIL**: discrete nonlinear pairwise class-conditional dependence is in the pool (with S18-6 and GA²M, the structured-generative axis is closed) |
+| 10:58 (11-30) | harvest 76: huyenah CatBoost/TE stack (`ext/ko76_conv`, LR over glm_te / glmboost_te / lgb+xgb digit-TE, OOF .95059, community folds verified, maxcorr .995); sofiagilka imbalance methods (3-fold own seed), mobeenfatimah tail-weighted rank blend, casati8 / areebbb / kalidenaiarys / kirikiti / ate111 re-runs = no OOF | on v15_nz **−0.000006** | null |
