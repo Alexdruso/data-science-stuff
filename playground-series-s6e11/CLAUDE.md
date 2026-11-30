@@ -1773,3 +1773,4 @@ signal in orig. f and g are fit on the 20k original rows only (leak-free), then 
 rm = mrs − mc are added to raw features of a shallow XGB (d3, lr .05, 2000 rounds, community split; `src/resid_leg.py`).
 Arms: `resid_xgb` (raw + 4) and control `raw_xgb` (raw only, same params). **Bar:** resid_xgb on v15_nz ≥ +0.0001.
 Expectation: solo +0.0002 over control at most, pool ≤ +0.00002 (the LM and the digit-TE trees model the joint). Prior 3%.
+| 12:00 (11-30) | **S20-5 derived-column residuals** (`src/resid_leg.py`, f/g fit on orig; XGB d3 2000 rounds, 32 s/fold) | resid_xgb OOF **.94702** vs raw_xgb control **.94739** (resid lower on 4/5 folds) | on v15_nz **−0.000026** → **FAIL**: the orig-defined decomposition only adds noise for trees on 700k rows (f fit on 20k orig is a worse coordinate than the trees' own splits); lesson-15 residual axis closed for s6e11 |
