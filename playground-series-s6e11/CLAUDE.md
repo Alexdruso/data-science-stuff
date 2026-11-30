@@ -1775,3 +1775,10 @@ Arms: `resid_xgb` (raw + 4) and control `raw_xgb` (raw only, same params). **Bar
 Expectation: solo +0.0002 over control at most, pool ≤ +0.00002 (the LM and the digit-TE trees model the joint). Prior 3%.
 | 12:00 (11-30) | **S20-5 derived-column residuals** (`src/resid_leg.py`, f/g fit on orig; XGB d3 2000 rounds, 32 s/fold) | resid_xgb OOF **.94702** vs raw_xgb control **.94739** (resid lower on 4/5 folds) | on v15_nz **−0.000026** → **FAIL**: the orig-defined decomposition only adds noise for trees on 700k rows (f fit on 20k orig is a worse coordinate than the trees' own splits); lesson-15 residual axis closed for s6e11 |
 | 11:58 (11-30) | harvest 77: asteriospanoras "will the top survive private" (re-uses pooled gpt2 s2026 / lm7 / megayak LM) + public board files dataset (test-only submissions), mobeenfatimah high-AUC ensemble (no output files), adilshamim8 / augustindinh / kalidenaiarys re-runs | — | null |
+
+**S20-6 (11-30 12:05, before the number): isotonic-logit member transform.** The stacker's inputs are rank-logit (a
+label-free marginal transform); raw logits (11-04) and within-fold ranks (11-05) both lost. Third transform: each
+member → logit of its isotonic calibration P(y | member), fitted inside each nested training split (non-zone rows),
+clipped at [1e-5, 1−1e-5], plus the rank-logit column kept as well (arm `iso+rl`) or replaced (arm `iso`). Same nested
+split / C .01 / floor. `src/iso_stack.py`. **Bar:** ≥ +0.0001 over v15_nz, bootstrap P > .95. Expectation: iso ≈ −0.0001
+(step functions), iso+rl ≈ 0. Prior 2%.
