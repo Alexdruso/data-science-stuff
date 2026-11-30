@@ -1738,3 +1738,12 @@ non-zone fit, Z1∪Z3 floor, L2 matched to sklearn C .01; arms (a, b) ∈ {(0, .
 **Bar:** any arm ≥ +0.0001 over v15_nz 0.952852 and paired bootstrap P > .95. Expectation: ≤ ±0.00002 (the log-loss LR is
 already the right combiner for near-logistic signal). Prior 3%.
 | 09:20 (11-30) | **S20-1 robust stacker** (`src/robust_stack.py`, scipy L-BFGS to convergence; control a=b=0 **.952807**, i.e. −0.000045 under sklearn's tol-stopped v15_nz) | (0,.05) .952807 (corr .999996 with control), (0,.15) .952803, (.002,0) .952797, (.002,.1) .952797 | **FAIL**: vs its own control −0.000004…−0.00001; capping the gradients of hard positives/negatives does nothing, so the pool has no label-noise structure to exploit. Side note: sklearn's tol-stopped LR beats the converged optimum by +0.000045 (≈1 sd; implicit early-stopping shrinkage), already inside v15_nz |
+
+**S20-2 (11-30 09:35, before the number): spectral-truncation stacker.** S20-1's control showed the converged C .01 LR
+0.000045 *below* sklearn's tol-stopped fit, i.e. stopping early helps: the meta fit overfits along low-variance directions
+of the 187 near-collinear members (ridge shrinks them too little; early stopping shrinks them most). Make that explicit:
+PCA of the standardized member matrix (fit on each nested training split), keep the top k components, LR (C .01 and C 1)
+on them. Arms k ∈ {10, 20, 40, 80}. Same nested split / non-zone fit / floor as `pool_add_nz`. `src/spectral_stack.py`.
+**Bar:** any arm ≥ +0.0001 over v15_nz 0.952852, paired bootstrap P > .95. Expectation: best arm ≈ +0.00000…+0.00004
+(the S7-2 clustered stacker lost: differences between near-duplicates carry signal, which truncation also throws away).
+Prior 4%.
