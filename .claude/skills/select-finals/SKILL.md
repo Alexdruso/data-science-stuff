@@ -28,7 +28,11 @@ pick (0.97119) fell to the **worst** private transfer (0.97033), while the CV-ve
    δ = OOF(A) − OOF(B) and σ = the paired-bootstrap sd of the OOF difference scaled to the
    private size (× √(n_train / n_private)). s6e11: a same-OOF pool built from a different member
    set was worth +0.000023; LB-style ladder steps and near-copies were worth ≤ +0.000001.
-   (`playground-series-s6e11/src/hedge_value.py`.)
+   Use `kaggle.compare.finals_hedge_value(y, a_oof, b_oof, n_private=...)`. Before trusting a
+   candidate's hedge, run `kaggle.compare.oof_test_corr_drift({...oof}, {...test})`: a file whose
+   rank correlation with the others *drops* from OOF to test is off-surface (its test side was
+   built differently), so its OOF numbers do not transfer. s6e11 final day: a public "fortress"
+   blend showed 5× the hedge of v14d_nz but drifted −.008 on test, so it was rejected.
 4. **If forced to a single pick, prefer the ensemble/stack** over the best single model at a CV
    tie — it averages out per-model error and is the safer private-LB bet.
 5. **Accept leaving a prettier public number on the table.** A ~0.0001 public sacrifice for a
