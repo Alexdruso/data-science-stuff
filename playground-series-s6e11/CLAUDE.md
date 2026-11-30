@@ -1747,3 +1747,4 @@ on them. Arms k ∈ {10, 20, 40, 80}. Same nested split / non-zone fit / floor a
 **Bar:** any arm ≥ +0.0001 over v15_nz 0.952852, paired bootstrap P > .95. Expectation: best arm ≈ +0.00000…+0.00004
 (the S7-2 clustered stacker lost: differences between near-duplicates carry signal, which truncation also throws away).
 Prior 4%.
+| 09:55 (11-30) | **S20-2 spectral-truncation stacker** (`src/spectral_stack.py`, PCA on standardized members per nested split) | k 10/20/40/80 best C: .952164 / .952677 / .952765 / **.952810**; full rank k 187 (control) .952791 / .952785 | **FAIL**: monotone in k, no interior optimum; k 80 = control +0.00002, v15_nz −0.00004. The tail components carry signal (as S7-2). The tol-stop "gain" of S20-1 is not a spectral effect; leave the stacker as is |
