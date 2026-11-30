@@ -1765,3 +1765,11 @@ nested split / non-zone fit / floor. `src/gam_stack.py`, arms C .01 / .003. **Ba
 bootstrap P > .95. Expectation: ±0.00003 (rank-logit columns of a well-calibrated pool are near-linear in the log-odds).
 Prior 3%.
 | 11:30 (11-30) | **S20-4 GAM stacker** (`src/gam_stack.py`; linear control in the same run reproduces v15_nz **.952852** exactly) | spline top-20 C .01 **.952722** / C .003 .952753 | **FAIL** −0.00013 / −0.00010: per-member nonlinearity overfits; the rank-logit columns are already on the right scale (with 11-03, the nonlinear-stacker axis is closed) |
+
+**S20-5 (11-30 11:45, before the number): derived-column residual features (lesson 15, never built here).** In the
+original, velocity_score ≈ f(txn_count_last_24h, hours_since_last_txn) + noise (HGB R² .61) and merchant_risk_score ≈
+g(merchant_category) + noise (R² .42); both the fitted part (AUC .646 / .619) and the residual (.631 / .669) carry fraud
+signal in orig. f and g are fit on the 20k original rows only (leak-free), then pv = f(...), rv = velocity − pv, mc = g,
+rm = mrs − mc are added to raw features of a shallow XGB (d3, lr .05, 2000 rounds, community split; `src/resid_leg.py`).
+Arms: `resid_xgb` (raw + 4) and control `raw_xgb` (raw only, same params). **Bar:** resid_xgb on v15_nz ≥ +0.0001.
+Expectation: solo +0.0002 over control at most, pool ≤ +0.00002 (the LM and the digit-TE trees model the joint). Prior 3%.
