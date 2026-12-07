@@ -205,6 +205,7 @@ Measured facts:
 | 12-07 11:00 | harvest 1b: 11 more OOF datasets (dariushafshar 191-model super-bank incl. 10-fold members, qiuqiuh GenTF + pure-Bayes LLR bank, zhurunda, sametsssx, noir1112, sirrajnish, sanikamal logits, dhananjayk own members, aphoristicartist, k34 NLL surprise, masa GPT-2) → `data/public_oof2/`, converted → `data/public_conv2/` | — | pool_v2 = everything, C .003/.001 (running) |
 | 12-07 11:30 | **pool_v2** = harvest 1 + 1b (700 loaded, 401 after dedup .9999; `--ext data/public_oof data/public_conv data/public_oof2 data/public_conv2`, cached `results/pool_v2.npz`) | C .003 0.837733 / **C .001 0.837744** / C .0003 0.837711 | +0.00007 over submitted pool_v1 (< +0.0001 bar → not submitted); banks saturating (+100 members = +0.00003 at equal C). Top weights: generative/causal AR members (shahriar gen_ar_v2, dimitrios causal_rev/causal/csv_order) |
 | 12-07 11:37 | pool_v2 family ablation (nest seed 7, C .001): 62 members matching gen/gtf/causal/gpt/nll/AR (a few by bank name only) | without them **−0.00026**; them alone **0.83769** (all 401: 0.83774) | **the generative family carries the pool** (unlike s6e11, where LMs were absorbed by a broad pool) → a stronger or different generative LM is the lever with headroom here |
+| 12-07 11:51 | **PR-1 BPE label-first LM** folds 3, 4 (Kaggle `s6e12-clm-b`; 342 rows/s on T4, ~1.9 h/fold incl. K=4 val + K=2 test scoring) | f3 **0.83593** / f4 **0.83685** (masa GPT-2 text: .8341/.8353; megayak GLM-boost .8360/.8376) | `fold_member_eval` inside pool_v2: f3 **+0.000090**, f4 +0.000006 (maxcorr .990/.991) → ~+0.00005 so far; folds 1, 5, 2 running |
 
 **PR-2 (12-07 11:20, before any number): field-token LM on a pretrained GPT-2 body** (`clm_leg.py --value_tokens`: each
 (column, value) is one token whose embedding starts as the mean of GPT-2's embeddings of the value's BPE pieces; a
@@ -223,6 +224,15 @@ label first, 8 epochs, lr 2e-4, bs 64, 20% of negatives, K=4 val / K=2 test; Kag
 **Bar:** pool delta ≥ +0.0001. Honest expectation: solo ~0.836-0.837 (public generative transformers 0.8362-0.8369);
 pool delta +0.00005-0.0002 (our tokenisation = GPT-2 BPE pieces with pretrained weights, a different view from the
 public field-token transformers). Prior 35%.
+
+**PR-3 (12-07 13:45, before any number): fixed-order value-token LMs** (`clm_leg.py --value_tokens --order orig_desc |
+orig_asc`, K=1; Kaggle `s6e12-pilot-c`, fold 1, distilgpt2 ep8, 20% negatives). Orders = fields ranked by single-feature AUC
+on the *original* 5k rows (no train labels), strongest first / strongest last. Rationale (measured 12-07 12:00 on pool_v2):
+public fixed-order causal members (CSV, reversed CSV) correlate .975-.979 with each other and ~.985 with the strongest
+generative members, vs .990-.996 among order-averaged ones, and earn large stack weights despite solo 0.8353-0.8358 →
+a fixed order is a distinct error "view". **Bar:** fold_member delta ≥ +0.0001 for either order, or ≥ +0.00015 for both
+jointly → full 5-fold legs (one per order). Expectation: solo ~0.8355-0.836, maxcorr ~.985, delta +0.00003-0.0001 each.
+Prior 25%.
 
 ---
 
