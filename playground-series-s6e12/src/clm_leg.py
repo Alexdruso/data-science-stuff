@@ -38,24 +38,33 @@ from data_science_stuff.kaggle.io import competition_dirs
 DATA_DIR, RESULTS_DIR, SUBMISSIONS_DIR = competition_dirs(__file__)
 if os.environ.get("S6E12_DATA"):  # ceiling simulation (src/sim_ceiling.py)
     DATA_DIR = DATA_DIR / os.environ["S6E12_DATA"]
-DEV = "cuda"
+DEV = os.environ.get("CLM_DEV", "cuda")
 READS = ("first", "last", "any")
 
 
 class Table:
     """All rows (train, test, orig) as int16 [n, 25, W] token grids on the GPU. Field 24 = label."""
 
-    def __init__(self, frames: list[pl.DataFrame], cols: list[str], tok: AutoTokenizer) -> None:
+    def __init__(self, frames: list[pl.DataFrame], cols: list[str], tok: AutoTokenizer,
+                 value_tokens: bool = False) -> None:
         allv = pl.concat([f.select(cols) for f in frames], how="vertical")
-        per, used = [], set()
-        for c in cols:
+        per, used, pieces = [], set(), {}
+        for j, c in enumerate(cols):
             vals = allv[c].to_numpy()
             uniq, inv = np.unique(vals, return_inverse=True)
-            ids = [tok.encode(" " + (str(v).strip() or "None")) for v in uniq]
-            used.update(i for x in ids for i in x)
+            bpe = [tok.encode(" " + (str(v).strip() or "None")) for v in uniq]
+            if value_tokens:  # one token per (column, value), initialised from its BPE pieces
+                ids = [[(j, i)] for i in range(len(uniq))]
+                pieces.update({(j, i): b for i, b in enumerate(bpe)})
+            else:
+                ids = bpe
+            used.update(x for xs in ids for x in xs)
             per.append((inv, ids))
-        self.vocab = np.array(sorted(used))
-        remap = {g: i for i, g in enumerate(self.vocab)}
+        vocab = sorted(used)
+        # GPT-2 rows whose mean initialises each output token's embedding
+        self.init_rows = [pieces[g] if isinstance(g, tuple) else [g] for g in vocab]
+        self.vocab = vocab
+        remap = {g: i for i, g in enumerate(vocab)}
         v = len(self.vocab)
         self.V, self.END, self.LAB, self.PAD = v, v, v + 1, v + 3  # outputs: [0, V+3)
         self.COL0 = v + 4
@@ -76,6 +85,18 @@ class Table:
         self.T = int(self.lens.max())
         self.col_names = [tok.encode(" " + c) for c in cols] + [tok.encode(" attrition")]
         self.lab_src = [tok.encode(" False")[0], tok.encode(" True")[0]]
+        self.mask = None
+        if value_tokens:  # additive output mask per *input* token: an exact field-token likelihood
+            m = np.full((self.NTOK, self.V + 3), -1e4, np.float32)
+            m[: self.V, self.END] = 0.0  # after a (single-token) value comes END
+            owner = np.array([g[0] for g in vocab])
+            for j in range(len(cols)):
+                m[self.COL0 + j, : self.V][owner == j] = 0.0  # after column j's token: column j's values
+            m[self.COL0 + len(cols), self.LAB : self.LAB + 2] = 0.0  # after LABQ: the two labels
+            m[self.LAB : self.LAB + 2, self.END] = 0.0
+            m[self.BOS] = 0.0
+            m[self.PAD] = 0.0
+            self.mask = torch.from_numpy(m).to(DEV)
         self.comma = tok.encode(",")[0]
 
     def assemble(self, idx: torch.Tensor, lab: torch.Tensor, perm: torch.Tensor
@@ -106,7 +127,7 @@ def build_model(name: str, tb: Table, dropout: float | None = None) -> torch.nn.
     w = model.transformer.wte.weight.data
     emb = torch.nn.Embedding(tb.NTOK, w.shape[1])
     with torch.no_grad():
-        emb.weight[: tb.V] = w[torch.from_numpy(tb.vocab)]
+        emb.weight[: tb.V] = torch.stack([w[torch.tensor(r)].mean(0) for r in tb.init_rows])
         emb.weight[tb.END] = w[tb.comma]
         emb.weight[tb.LAB] = w[tb.lab_src[0]]
         emb.weight[tb.LAB + 1] = w[tb.lab_src[1]]
@@ -123,7 +144,8 @@ def logits(model: torch.nn.Module, tb: Table, x: torch.Tensor) -> torch.Tensor:
     """fp16 body, fp32 output layer over the V + 3 output tokens."""
     with torch.autocast("cuda", dtype=torch.float16):
         h = model.transformer(input_ids=x).last_hidden_state
-    return h.float() @ model.transformer.wte.weight[: tb.V + 3].T
+    out = h.float() @ model.transformer.wte.weight[: tb.V + 3].T
+    return out if tb.mask is None else out + tb.mask[x]
 
 
 def field_perm(b: int, nc: int, mode: str, gen: torch.Generator) -> torch.Tensor:
@@ -330,6 +352,9 @@ def main() -> None:
     ap.add_argument("--mix_test", type=float, default=0.0,
                     help="PR-42 (label first): add this fraction of the test rows unlabeled, trained by the exact mixture "
                          "likelihood -log sum_y P(y, x) (the model's own posterior, no pseudo-labels)")
+    ap.add_argument("--value_tokens", action="store_true",
+                    help="one token per (column, value), embedding = mean of its GPT-2 BPE pieces (field-token LM "
+                         "with a pretrained body)")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     reads = READS if a.label == "any" else (a.label,)
@@ -357,7 +382,7 @@ def main() -> None:
         assert set(keep_cols) <= set(cols), set(keep_cols) - set(cols)
         cols = [c for c in cols if c in keep_cols]
     t0 = time.time()
-    tb = Table([tr, te, og], cols, tok)
+    tb = Table([tr, te, og], cols, tok, a.value_tokens)
     ntr, nte = len(tr), len(te)
     print(f"table {tuple(tb.grid.shape)} V {tb.V} T {tb.T} mean len {tb.lens[:ntr].mean():.1f} "
           f"({time.time() - t0:.0f}s)", flush=True)

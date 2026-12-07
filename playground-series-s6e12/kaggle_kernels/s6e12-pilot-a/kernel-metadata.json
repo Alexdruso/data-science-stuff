@@ -1,0 +1,17 @@
+{
+  "id": "alessandrosanvito/s6e12-pilot-a",
+  "title": "s6e12-pilot-a",
+  "code_file": "lm_job.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "uditjain13/employee-attrition-and-hr-analytics-2026"
+  ],
+  "competition_sources": [
+    "playground-series-s6e12"
+  ],
+  "kernel_sources": []
+}
