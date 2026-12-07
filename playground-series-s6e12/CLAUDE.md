@@ -174,6 +174,34 @@ prefer the ensemble/stack.
 
 ---
 
+
+## Day 1 session (2026-12-07, 10:00 → 22:00)
+
+Measured facts:
+- **Mostly additive label**: LR on one-hot + standardized numerics OOF **0.83105** vs LGBM 0.83553. LR fit on the
+  5k original rows scores 0.8159 on train; train-fit LR scores 0.7791 on the original. Train coefficients are the
+  original's, sharpened (burnout 0.60 vs 0.36, engagement −0.53 vs −0.24; norm ratio 1.28).
+- **Not positive-limited** (XGB d4, fold 1): all rows 0.83601; 50% of positives 0.83545 (−0.0006); 25% 0.83447;
+  50% of negatives 0.83582 (−0.0002). s6e11 lost 0.0017 per halving. → the gap to the public stack is model bias,
+  not data: capacity/length levers (bigger, longer LMs) can pay here, unlike s6e11.
+- No duplicate feature vectors in train, no test↔train or train↔orig exact matches; no one-class value zones
+  (lesson 9b screen: every numeric's positive and negative ranges coincide).
+- GReaT fingerprint: train label rate 17.79% = original 17.90% although every feature is sharpened → the label was
+  **not** sampled tempered → consistent with GReaT's default conditional sampling (label column first, drawn from
+  the original's empirical rate), then features at T≈0.7 given the label → the label-first Storyteller is the
+  Bayes-shaped model.
+- Public state (12-07): best singles 0.8369-0.8370 (hier-PVTE LGBM, generative transformer "gtf_big", megayak GLM-boost);
+  honest nested stacks 0.8377-0.8379 over 240-265 public members; LB top 0.83945; public stacks read ~+0.0012 on LB vs CV.
+
+**PR-1 (12-07 10:05, before the number): label-first compact GPT-2 LM leg** (`src/clm_leg.py` from s6e11, distilgpt2,
+label first, 8 epochs, lr 2e-4, bs 64, 20% of negatives, K=4 val / K=2 test; Kaggle `s6e12-clm-a` folds 1,5,2 and
+`s6e12-clm-b` folds 3,4). Instrument: solo OOF AUC, then the nested pool delta (pool over the public banks ± this leg).
+**Bar:** pool delta ≥ +0.0001. Honest expectation: solo ~0.836-0.837 (public generative transformers 0.8362-0.8369);
+pool delta +0.00005-0.0002 (our tokenisation = GPT-2 BPE pieces with pretrained weights, a different view from the
+public field-token transformers). Prior 35%.
+
+---
+
 ## Next steps (remove each item when implemented)
 
 1. Read the top public notebooks (`kaggle kernels pull`): asteriospanoras OOF bank,
