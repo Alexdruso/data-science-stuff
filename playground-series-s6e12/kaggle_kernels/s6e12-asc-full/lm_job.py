@@ -555,7 +555,7 @@ if __name__ == "__main__":
     else:
         procs = []
         for g, args in enumerate(JOBS):
-            env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(g))
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES="0" if True else str(g))
             log = open(f"/kaggle/working/job{g}.log", "w")
             procs.append(subprocess.Popen([sys.executable, __file__, *args.split()], env=env,
                                           stdout=log, stderr=subprocess.STDOUT))

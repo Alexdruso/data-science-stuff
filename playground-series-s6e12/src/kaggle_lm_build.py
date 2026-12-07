@@ -2,6 +2,7 @@
 
     python src/kaggle_lm_build.py SLUG "ARGS FOR GPU0" ["ARGS FOR GPU1"] [--ds=owner/dataset] [--src=clm_leg.py]
     kaggle kernels push -p kaggle_kernels/SLUG --accelerator NvidiaTeslaT4
+    (--single_gpu: every job on GPU 0, for 1-GPU accelerators such as NvidiaTeslaP100)
 
 Each job is one `lm_leg.py` argument string run on its own GPU (CUDA_VISIBLE_DEVICES).
 Outputs land in /kaggle/working/_<name>/f{k}_{val,test}.npy (+ model .pt deleted to save
@@ -66,7 +67,7 @@ if __name__ == "__main__":
     else:
         procs = []
         for g, args in enumerate(JOBS):
-            env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(g))
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES="0" if {single} else str(g))
             log = open(f"/kaggle/working/job{{g}}.log", "w")
             procs.append(subprocess.Popen([sys.executable, __file__, *args.split()], env=env,
                                           stdout=log, stderr=subprocess.STDOUT))
@@ -85,7 +86,7 @@ if __name__ == "__main__":
 
 def main() -> None:
     ds = [x.split("=", 1)[1] for x in sys.argv[1:] if x.startswith("--ds=")]
-    args = [x for x in sys.argv[1:] if not x.startswith(("--keep", "--ds=", "--src="))]
+    args = [x for x in sys.argv[1:] if not x.startswith(("--keep", "--ds=", "--src=", "--single_gpu"))]
     srcs = [x.split("=", 1)[1] for x in sys.argv[1:] if x.startswith("--src=")]
     keep = "--keep_models" in sys.argv
     slug, jobs = args[0], args[1:]
@@ -99,7 +100,7 @@ def main() -> None:
                  SHIM, src)
     src = src.replace("    if all((out / f", "    if False and all((out / f")  # assemble locally
     src = src.replace('\n\nif __name__ == "__main__":\n    main()\n', "")
-    src += DRIVER.format(jobs=jobs, keep=keep)
+    src += DRIVER.format(jobs=jobs, keep=keep, single="--single_gpu" in sys.argv)
     out = HERE.parent / "kaggle_kernels" / slug
     out.mkdir(parents=True, exist_ok=True)
     (out / "lm_job.py").write_text(src)
