@@ -91,7 +91,7 @@ Target: 17.79% `Yes` in train, 17.90% in the original. No missing values in any 
 
 ## Current best
 
-**LGBM baseline OOF: 0.83553** (2026-12-07)
+**pool_v3 OOF 0.837772** (2026-12-07, submitted) — nested LR over 401 public members + own BPE LM; LGBM baseline 0.83553
 
 | Model | OOF AUC | Script |
 |---|---|---|
@@ -206,6 +206,8 @@ Measured facts:
 | 12-07 11:30 | **pool_v2** = harvest 1 + 1b (700 loaded, 401 after dedup .9999; `--ext data/public_oof data/public_conv data/public_oof2 data/public_conv2`, cached `results/pool_v2.npz`) | C .003 0.837733 / **C .001 0.837744** / C .0003 0.837711 | +0.00007 over submitted pool_v1 (< +0.0001 bar → not submitted); banks saturating (+100 members = +0.00003 at equal C). Top weights: generative/causal AR members (shahriar gen_ar_v2, dimitrios causal_rev/causal/csv_order) |
 | 12-07 11:37 | pool_v2 family ablation (nest seed 7, C .001): 62 members matching gen/gtf/causal/gpt/nll/AR (a few by bank name only) | without them **−0.00026**; them alone **0.83769** (all 401: 0.83774) | **the generative family carries the pool** (unlike s6e11, where LMs were absorbed by a broad pool) → a stronger or different generative LM is the lever with headroom here |
 | 12-07 11:51 | **PR-1 BPE label-first LM** folds 3, 4 (Kaggle `s6e12-clm-b`; 342 rows/s on T4, ~1.9 h/fold incl. K=4 val + K=2 test scoring) | f3 **0.83593** / f4 **0.83685** (masa GPT-2 text: .8341/.8353; megayak GLM-boost .8360/.8376) | `fold_member_eval` inside pool_v2: f3 **+0.000090**, f4 +0.000006 (maxcorr .990/.991) → ~+0.00005 so far; folds 1, 5, 2 running |
+| 12-07 13:56 | **PR-1 BPE LM leg** assembled (`src/lm_assemble.py _clm_first_ep8_first lm_bpe_ep8`) | folds .83631/.83697/.83593/.83685/.83618, OOF **0.83643** | pool_v2 + leg (nested, C .001): **+0.000028 → FAIL** (bar +0.0001). Fold-level reads (f3 +0.00009, f4 +0.00001) overstated it; absorbed by the 62 public generative members like s6e11's LMs. Kept as a member (pool_v3) |
+| 12-07 15:00 | **pool_v3** = pool_v2 sources + lm_bpe_ep8 (402 members, C .001; cached `results/pool_v3.npz`) | **0.837772** | +0.0001 over pool_v1 → **submitted** (current best) |
 
 **PR-2 (12-07 11:20, before any number): field-token LM on a pretrained GPT-2 body** (`clm_leg.py --value_tokens`: each
 (column, value) is one token whose embedding starts as the mean of GPT-2's embeddings of the value's BPE pieces; a

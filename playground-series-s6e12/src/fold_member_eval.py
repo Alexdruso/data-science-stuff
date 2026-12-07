@@ -21,7 +21,7 @@ from data_science_stuff.kaggle.stacking import nested_lr_stack, rank_logit
 R = Path(__file__).parent.parent / "results"
 ap = argparse.ArgumentParser()
 ap.add_argument("dirs", nargs="*")
-ap.add_argument("--pool", default="pool_v2")
+ap.add_argument("--pool", default="pool_v3")
 ap.add_argument("--fold", type=int, default=1)
 ap.add_argument("--joint", action="store_true", help="also add all dirs together")
 ap.add_argument("--c", type=float, default=0.005)
