@@ -213,6 +213,7 @@ Measured facts:
 | 12-07 15:25 | **instrument calibration**: paired row bootstrap (100×) of pool_v3 − pool_v2 OOF AUC | delta +0.000028, **sd 0.0000078**, P(≤0) 0 | one-leg pool deltas ≥ ~+0.00002 are statistically real here; the +0.0001 bar is about private-LB relevance, not significance → accumulate real small gains into one rebuild |
 | 12-07 16:45 | **PR-2 pilot-b** (fold 1): value tokens distilgpt2 ep16 / BPE distilgpt2 ep16 | **0.83018** / 0.83595 (BPE ep8 0.83631) | fold_member in pool_v3: −0.000006 / +0.000012 → **value tokens FAIL** (−0.006 solo: 7.9k per-value embeddings overfit; also only 12% faster, 387 vs 345 rows/s, the 7.9k-way masked softmax eats the shorter rows). BPE length saturated at ep8. Value-token arms A/B (pilot-a, stuck QUEUED 5 h) cancelled before running |
 | 12-07 18:00 | **pool_v4** = pool_v3 members as rank-logit + raw log-odds (`pool_stack.py --rank_raw`, raw test standardized with the OOF mean/sd; 394 raw columns) | **0.837839** | +0.000067 over pool_v3 (paired bootstrap sd 0.000017, 3.9 sd, P(≤0)=0; test corr .9953) → **submitted** (real gain; on the board so it is selectable as a final). The **test-scale guard** dropped 8 raw columns: all `predicting-employee-attrition-harme` members have test files ~+1.3 sd off their OOF scale (refit/recalibrated test) — harmless as rank-logits, wrong as raw columns |
+| 12-07 20:18 | **pilot-a** (Kaggle T4, fold 1): BPE gpt2-124M ep8 (154 rows/s); BPE label-anywhere ep8 (reads first / last / any) | 0.83610; 0.83512 / 0.83450 / 0.83499 (distilgpt2 ep8 0.83631) | fold_member in pool_v3: +0.000002; −0.000009 / −0.000008 / +0.000004; with ep16 all five jointly **+0.000013** → **all FAIL**. Capacity (as s6e10/s6e11), label position and length are absorbed; only *fixed orders* (PR-3) remain on the LM axis |
 
 **PR-2 (12-07 11:20, before any number): field-token LM on a pretrained GPT-2 body** (`clm_leg.py --value_tokens`: each
 (column, value) is one token whose embedding starts as the mean of GPT-2's embeddings of the value's BPE pieces; a
@@ -243,6 +244,25 @@ Prior 25%.
 **PR-3 amended (16:55, before any PR-3 number):** the value-token base failed (PR-2), so the fixed orders run on the
 BPE base instead (`--order orig_desc|orig_asc`, distilgpt2 ep8, K=1; Kaggle `s6e12-pilot-c` v2); same bar. Also on Kaggle
 (`s6e12-pilot-a` v2, no bar change): BPE gpt2-124M ep8 (capacity) and BPE label-anywhere ep8, read the same way.
+
+### 12-07 hand-off (21:30)
+- **Best submitted: pool_v4 0.837839** (rank-logit + raw log-odds stacker over 401 public members + own BPE LM; submitted
+  18:45). pool_v3 0.837772 and pool_v1 0.837673 are also on the board. Finals (12-31) by nested CV.
+- **In flight on Kaggle (P100, watcher `logs/kq3.sh` → `logs/kq3.out`, auto-downloads to `kaggle_out/<slug>/`):**
+  `s6e12-pilot-c` = PR-3 fold 1 of both fixed-order BPE legs (orig_desc / orig_asc, with test), `s6e12-desc-full` = folds 2-5
+  of orig_desc (pushed 20:18), `s6e12-asc-full` = folds 2-5 of orig_asc (queued in the watcher; pushes when a session frees).
+  If the PC rebooted overnight the watcher is dead: re-push `asc-full` by hand (`kaggle kernels push -p kaggle_kernels/s6e12-asc-full
+  --accelerator NvidiaTeslaP100`) and download finished kernels with `kaggle kernels output alessandrosanvito/<slug> -p kaggle_out/<slug>`.
+- **RESUME:** (1) read PR-3 on fold 1: copy `kaggle_out/s6e12-pilot-c/_clm_p_{desc,asc}_first/` to `results/`, run
+  `src/fold_member_eval.py _clm_p_desc_first _clm_p_asc_first --pool pool_v3 --fold 1 --joint` (bar in PR-3); (2) when the
+  full runs land, merge their folds into the same dirs, `src/lm_assemble.py _clm_p_desc_first lm_bpe_desc` (and asc), price
+  with `src/pool_lab.py --pool pool_v3 --add results/lm_bpe_desc_oof.npy ...`, rebuild with `pool_stack.py --rank_raw --ours
+  lm_bpe_ep8 lm_bpe_desc lm_bpe_asc` and submit if ≥ +0.0001 over pool_v4 (or real by bootstrap and ≥ +0.00005 → board candidate).
+- Closed today: value tokens (PR-2), LM length ep16, gpt2-124M, label-anywhere reads, naive Bayes; residual scan clean; no
+  test-file version mismatch in the bank (but one source's test scale is off → guard in `--rank_raw`).
+- Kaggle GPU this week: ~2 × 2 h (round 1) + ~3 h (pilot-b) + ~3.5 h (pilot-a) + overnight P100 runs ≈ 20 h of ~30.
+- Next own ideas (not yet run): several more fixed orders if PR-3 passes (CSV/reverse already public; e.g. dependency-chain
+  orders, `--order` takes any comma list); re-harvest public banks once per session (new OOF datasets appear daily).
 
 ---
 
