@@ -201,6 +201,21 @@ Measured facts:
 | 12-07 | test-side audit: corr(member, pool mean) test − OOF, all 304 members | min −0.0003, median +0.0013 | no member's test file is from another version than its OOF → test side sound |
 | 12-07 | naive Bayes (per-value LLR, all 27 fields), fold 1 | 0.82522 | < LR 0.8311: fields are dependent given y; density shortcuts are out |
 
+| 12-07 10:55 | pool_v1 C sweep (cached matrix, `src/pool_lab.py`) | C .03 0.837637 / .01 0.837673 / **.003 0.837716** | stronger L2 for the bigger pool (s6e11 lesson); try .001 next |
+| 12-07 | public generative-LM facts (read, not run): masayakawamata GPT-2 small target-first text LM 5-fold **0.83477**; field-token generative transformers 0.8362-0.8369 (gtf_big best); any-order field-token TF: 16-order average +0.003 over CSV order, adds +0.00002 to a 190-member stack (rho .99 with the other generative members) | — | on this data exact-value tokens beat GPT-2 BPE text by ~0.002 solo → motivates PR-2 |
+| 12-07 11:00 | harvest 1b: 11 more OOF datasets (dariushafshar 191-model super-bank incl. 10-fold members, qiuqiuh GenTF + pure-Bayes LLR bank, zhurunda, sametsssx, noir1112, sirrajnish, sanikamal logits, dhananjayk own members, aphoristicartist, k34 NLL surprise, masa GPT-2) → `data/public_oof2/`, converted → `data/public_conv2/` | — | pool_v2 = everything, C .003/.001 (running) |
+
+**PR-2 (12-07 11:20, before any number): field-token LM on a pretrained GPT-2 body** (`clm_leg.py --value_tokens`: each
+(column, value) is one token whose embedding starts as the mean of GPT-2's embeddings of the value's BPE pieces; a
+per-position additive mask makes the output an exact per-field softmax, as in the public field-token transformers;
+rows 57 tokens instead of ~95). Fold-1 pilots on Kaggle (`s6e12-pilot-a`/`-b`, label first, 20% negatives, K=4):
+A value tokens distilgpt2 ep8 (paired with PR-1's BPE fold 1 = same recipe), B value tokens gpt2-124M ep8, C value
+tokens distilgpt2 ep16, D BPE distilgpt2 ep16. Instrument: fold-1 solo AUC and `src/fold_member_eval.py` (new column
+inside the cached pool matrix on fold-1 rows). **Bar:** fold_member delta ≥ +0.0001 for the best arm → full 5-fold leg
+(Kaggle, overnight). Rationale: public field-token TFs are trained from scratch; pretraining gives rare values a
+meaningful start and the model a prior over number structure (whole-number steps). Honest expectation: solo 0.8365-0.837
+(≈ gtf_big), delta +0.00003 (rho ≥ .99 with the public generative members) → likely FAIL on the pool bar. Prior 20%.
+
 **PR-1 (12-07 10:05, before the number): label-first compact GPT-2 LM leg** (`src/clm_leg.py` from s6e11, distilgpt2,
 label first, 8 epochs, lr 2e-4, bs 64, 20% of negatives, K=4 val / K=2 test; Kaggle `s6e12-clm-a` folds 1,5,2 and
 `s6e12-clm-b` folds 3,4). Instrument: solo OOF AUC, then the nested pool delta (pool over the public banks ± this leg).
