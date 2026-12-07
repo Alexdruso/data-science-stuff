@@ -1,0 +1,196 @@
+# Predicting Employee Attrition (playground-series-s6e12)
+
+**Task**: binary classification — predict `attrition` (`Yes`/`No` in the CSV; `build_features()` maps Yes→1). Submit a probability.
+**Metric**: AUC-ROC
+**Deadline**: 2026-12-31 23:59 UTC — **queried from the source**, `kaggle competitions list -s playground-series-s6e12`
+and the Timeline page (start 2026-12-01), on 2026-12-07. Never carry a deadline that no document sourced: an unsourced "~Aug 2" ran
+through 22 days of s6e7 planning and the real date was Jul 31, which deleted the endgame
+margin the whole protocol assumed.
+
+---
+
+## ⚠️ CRITICAL: Row-order invariant — always load labels and IDs through build_features()
+
+`features.py::build_features()` sorts every dataframe by `["id"]`. Predictions
+are saved as keyed parquet (`results/oof_<model>.parquet` with `id`, `fold`, `pred`) through
+`data_science_stuff.kaggle.predictions`, and `load_predictions(results, name, ids)` aligns them by
+id. Any script that loads `y` or ids **must** still go through `build_features()`, or labels and
+predictions silently misalign (→ ~0.5 AUC / garbage submission):
+
+```python
+# CORRECT
+y = build_features(pl.read_csv(DATA_DIR / "train.csv"))[TARGET].to_numpy()
+test_ids = build_features(pl.read_csv(DATA_DIR / "test.csv"))["id"].to_numpy()
+
+# WRONG — raw CSV order ≠ build_features() order
+y = pl.read_csv(DATA_DIR / "train.csv")[TARGET].to_numpy()
+```
+
+---
+
+## ⚠️ No data leakage — fold-aware rules
+
+Violating these produces inflated OOF scores that do not transfer to the leaderboard.
+
+1. **Target encoding is fold-aware, NEVER global.** Fit any `TargetEncoder` / smoothed
+   target-rate feature on the fold's training split only, then `transform` the val split:
+   ```python
+   # CORRECT                                  # WRONG — leaks val targets
+   te.fit_transform(X_tr[["c"]], y_tr)  # te.fit(X[["c"]], y)
+   te.transform(X_val[["c"]])
+   ```
+2. **Group stats over feature columns** (no per-row targets) may use the full raw train CSV as
+   global priors — if used, document that choice here explicitly.
+3. **Test features must be computable without the target.** Sequential/lag features on test
+   shift by ≥1 row.
+
+---
+
+## Dataset
+
+| Split | Rows | Columns |
+|---|---|---|
+| train | 699,689 | 29 (id + 27 features + target) |
+| test  | 299,867 | 28 |
+| original (`data/orig/employee_attrition_hr_2026.csv`) | 5,000 | 29 (`employee_id` instead of `id`) |
+
+Original: [uditjain13/employee-attrition-and-hr-analytics-2026](https://www.kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026),
+loaded by `features.load_original()` with ids -1..-5000.
+
+Target: 17.79% `Yes` in train, 17.90% in the original. No missing values in any split.
+
+### Raw features
+
+- **Numeric (20)**: age, job_level (1-5), monthly_income, stock_option_level (0-3), salary_hike_pct,
+  years_at_company, total_working_years, years_since_promotion, num_prior_companies (0-8),
+  commute_minutes, overtime_hours_per_week, business_travel_days_per_year, training_hours,
+  manager_support_score, burnout_score, engagement_score, work_life_balance_score,
+  performance_rating (2-5), last_review_score, perceived_ai_job_risk. The floats have 1 decimal;
+  the 1-10 scores take ~91 values each. Only monthly_income has high cardinality (5.4k values).
+- **Categorical (6)**: gender (4), marital_status (3), education_level (4), department (8),
+  job_role (25), work_mode (3).
+- **Boolean (1)**: uses_ai_tools_at_work.
+
+---
+
+## Key EDA findings (day 1, 2026-12-07)
+
+- Single-feature AUC (train / original): engagement 0.779 / 0.720, burnout 0.778 / 0.725,
+  manager_support 0.714 / 0.673, work_life_balance 0.681 / 0.641, overtime 0.664 / 0.638,
+  performance_rating 0.625 / 0.595, salary_hike 0.623 / 0.605. Demographics (gender, marital,
+  education, department, AI tools) are ~0.50-0.51 in train.
+- **The synthetic train is more separable than the original on every top feature.** The original
+  is only learnable to ~0.773 CV AUC (LR on one-hot, 5-fold) and 0.743 (HGB). So the original
+  label is noisy, and the generator sharpened the score→label relation. Public notebook title:
+  "The Generator Sharpened Every Driver". Original LR beating HGB suggests an additive
+  (logistic-score) label rule. Reverse-engineering that rule is the day-2 task (root lesson 15).
+- LB top on 2026-12-07: 0.83945. Public notebooks already share OOF banks ("265 OOF bank",
+  "16-model stack, OOF shared") and a generative-transformer leg ("GenTF").
+
+---
+
+## Current best
+
+**LGBM baseline OOF: 0.83553** (2026-12-07)
+
+| Model | OOF AUC | Script |
+|---|---|---|
+| LGBM (raw features, untuned) | 0.83553 | `src/baseline.py` |
+
+---
+
+## Feature engineering
+
+All features implemented in `src/features.py::build_features()` (+ `compute_group_features` if used).
+
+### What didn't help
+
+| Idea | Δ AUC | Why |
+|---|---|---|
+
+---
+
+## Modelling notes
+
+- **Shared utilities live in `data_science_stuff.kaggle`** (io / device / cv / blending /
+  decision / encoding / stacking / screening / shift / models) — import, never copy,
+  season-specific scripts.
+- **CV**: `run_cv` from `data_science_stuff.kaggle.cv` (5-fold stratified, random_state=42 on id-sorted rows = the community folds).
+  Every run is registered by `save_cv_result` in `results/runs.jsonl` (committed) — browse with
+  `python -m data_science_stuff.kaggle runs list results/` or `make mlflow-ui`.
+- **GPU**: 6 GB local card; LightGBM device is probed by `kaggle.device.get_lgbm_device`.
+- **GPU memory rule (all PyTorch scripts)**: `del` model + optimizer + tensors before returning
+  from each fold; call `torch.cuda.empty_cache()` after each fold/trial in the outer loop.
+- **Categoricals**: pandas `category` with a shared train+test level set for LGBM/XGB.
+
+- **AUC is rank-based**: no threshold/decision layer. Predictions are the positive-class probability.
+
+---
+
+<!--
+Keep this section once the easy gains are gone and every candidate reads ±0.0003. Delete it
+while the score is still moving in units of 0.001. The rules behind it are in the repo root
+CLAUDE.md ("Campaign lessons"); this is where you record *this* competition's numbers.
+-->
+
+## Plateau protocol
+
+- **Pre-registration.** Before running a candidate, write here: the arm, the instrument, the
+  prior (what you honestly expect), and the pass/fail bar. **Bars do not move after the number
+  lands.** A clean negative against an unmoved bar is a successful experiment.
+  Commit it before launching:
+  `python -m data_science_stuff.kaggle prereg PR-<n> <competition>/CLAUDE.md -m "<bar>"`, and
+  pass `prereg="PR-<n>"` when registering the run — the registry then records whether the
+  `prereg:` commit predates the run (`prereg_before_run`).
+- **Screening bar.** Screen by the decay exponent
+  (`data_science_stuff.kaggle.screening.screen_mechanism`), then by magnitude at the deployed
+  ensemble size — never by a single-member read, and never by "significant at every seed".
+  Instrument calibration measured on this competition:
+  | control | expected `b` | measured |
+  |---|---|---|
+  | mean shift (`mean_shift_control`, label-consuming, quarantined) | ≈ 0 | <b> |
+  | selection noise (`selection_null_arms`) | ≈ -0.5 | <band> |
+  | variance reduction (`variance_reduction_control`) | ≈ -1 | <b> |
+- **Deliverable bar**: <the delta, at the deployed configuration, that would actually change a
+  submission>. Discard candidates whose plausible effect is below it — they are unrankable by
+  any signal available, so they are never worth a submission slot.
+- **Combiner route.** If the deliverable is a stack, state whether the lever has a route to it:
+  a stack over multi-seed breadths absorbs both added legs and improved legs. Only a leg that
+  differs *in kind* moves it.
+- **Cache keys** must encode every dimension that varies (tag, seed, fold, *and* the variant) —
+  a colliding key silently serves a stale block.
+- **Vetoes log**: <numbered list of closed lever classes, each with the measurement that closed
+  it — so a later session does not re-pitch one>.
+
+---
+
+## Final submission selection
+
+At competition end, select finals with the `select-finals` skill: rank by **OOF CV, not public
+LB**. On a dense leaderboard the shiniest public score is often the one that memorized the
+public split (fingerprint: suspiciously small CV→LB gap on a submission whose
+calibration/threshold weights were fit post-hoc). Pick two *diverse* finals; if forced to one,
+prefer the ensemble/stack.
+
+---
+
+## Next steps (remove each item when implemented)
+
+1. Read the top public notebooks (`kaggle kernels pull`): asteriospanoras OOF bank,
+   goodpjw2008 "265 OOF + GenTF bag", georgymamarin "16-model stack", lucifer19 "Generator
+   sharpened every driver". Download their OOF banks to `data/public_oof/`.
+2. Reverse-engineer the original's label rule (LR on the original rows: coefficients, logit
+   link?) and use it as a base margin / offset (root lesson 15).
+3. GReaT fingerprint (root lesson 14): GPT-2 token counts of the values, label-first prompt
+   label rate. Then the label-first GPT-2 Storyteller leg; plan cloud GPU now.
+4. Day-1 screens: adversarial validation, numeric-as-ID (monthly_income value counts / TE),
+   per-class support zones (lesson 9b), exact-value tokens + digit features (lessons 15-17).
+5. Original data in every model: append to fold training side with a tuned weight.
+
+---
+
+## Experiments log
+
+| Date | Run | Description | OOF AUC |
+|---|---|---|---|
+| 2026-12-07 | lgbm_v1 | LGBM baseline, raw features (folds 0.8347-0.8360) | 0.83553 |
