@@ -193,6 +193,14 @@ Measured facts:
 - Public state (12-07): best singles 0.8369-0.8370 (hier-PVTE LGBM, generative transformer "gtf_big", megayak GLM-boost);
   honest nested stacks 0.8377-0.8379 over 240-265 public members; LB top 0.83945; public stacks read ~+0.0012 on LB vs CV.
 
+| Time | Run | Description | OOF AUC / result |
+|---|---|---|---|
+| 12-07 10:00 | harvest 1: 27 public sources (goodpjw Part-4 dataset list) → `data/public_oof/` (2.6 GB, gitignored), multi-column parquet banks → `data/public_conv/` (id-aligned) | — | 350 members load with the expected AUCs (row order = ours) |
+| 12-07 10:38 | **pool_v1** = nested L2-LR C .01 on rank-logits over 304 public members (`src/pool_stack.py --ext data/public_oof data/public_conv --dedup 0.9999 --C 0.01 --drop blend stack ensemble submission pooled fusion _avg mean_`; cached `results/pool_v1.npz`) | **0.837673** | = public honest stacks (0.8377-0.8379). **Submitted.** Best single members 0.83705 (hpvte LGBM), 0.83694 (gtf_big) |
+| 12-07 | pool_v1 residual scan (cross-fitted isotonic calibration; 228 1-D and 24k 2-D cells) | max \|z\| 2.48 / 4.08 | null level → no coarse blind spot. (With 1-parameter Platt the scan shows \|z\| 8.7/15 along engagement/burnout: that is the curved score→probability map, not missed structure; always calibrate isotonically before a residual scan) |
+| 12-07 | test-side audit: corr(member, pool mean) test − OOF, all 304 members | min −0.0003, median +0.0013 | no member's test file is from another version than its OOF → test side sound |
+| 12-07 | naive Bayes (per-value LLR, all 27 fields), fold 1 | 0.82522 | < LR 0.8311: fields are dependent given y; density shortcuts are out |
+
 **PR-1 (12-07 10:05, before the number): label-first compact GPT-2 LM leg** (`src/clm_leg.py` from s6e11, distilgpt2,
 label first, 8 epochs, lr 2e-4, bs 64, 20% of negatives, K=4 val / K=2 test; Kaggle `s6e12-clm-a` folds 1,5,2 and
 `s6e12-clm-b` folds 3,4). Instrument: solo OOF AUC, then the nested pool delta (pool over the public banks ± this leg).
