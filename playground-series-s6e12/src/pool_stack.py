@@ -50,6 +50,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--drop", nargs="*", default=[], help="substrings of member names to drop")
     ap.add_argument("--ablate", nargs="*", default=[], help="substrings; report stack without each")
     ap.add_argument("--raw", action="store_true", help="standardized logits instead of rank-logits")
+    ap.add_argument("--rank_raw", action="store_true",
+                    help="rank-logits AND raw log-odds (standardized with the OOF mean/sd, test included) per member; "
+                         "s6e12 S-2: +0.000064 over rank-logits alone")
     ap.add_argument("--out", default=None)
     return ap.parse_args(argv)
 
@@ -88,6 +91,26 @@ def build_pool(a: argparse.Namespace) -> Pool:
         print(f"  {k:60s} {auc[k]:.5f}")
     Xo = np.column_stack([R[k] for k in kept])
     Xt = np.column_stack([tf(mem[k][1]) for k in kept])
+    if a.rank_raw:
+        def lo(v: np.ndarray) -> np.ndarray:
+            return logit(v, eps=1e-7) if v.min() >= 0 and v.max() <= 1 else v
+        ro, rt, rk, skipped = [], [], [], []
+        for k in kept:
+            o, t = lo(mem[k][0]), lo(mem[k][1])
+            mu, sd = o.mean(), o.std() + 1e-12
+            zt = (t - mu) / sd
+            # test-scale guard: a test file on another scale than its OOF (probabilities vs logits, a
+            # recalibrated refit) would be mis-read by the raw column; rank-logits are immune to it
+            if abs(zt.mean()) > 0.1 or not 0.85 < zt.std() < 1.15:
+                skipped.append(f"{k} (test mean {zt.mean():+.2f} sd {zt.std():.2f})")
+                continue
+            ro.append((o - mu) / sd)
+            rt.append(zt)
+            rk.append(f"raw:{k}")
+        print(f"rank_raw: {len(rk)} raw columns, {len(skipped)} skipped by the test-scale guard: {skipped[:10]}")
+        Xo = np.column_stack([Xo, *ro])
+        Xt = np.column_stack([Xt, *rt])
+        kept = kept + rk
     return Pool(kept, Xo, Xt, y, ids, te_ids)
 
 
