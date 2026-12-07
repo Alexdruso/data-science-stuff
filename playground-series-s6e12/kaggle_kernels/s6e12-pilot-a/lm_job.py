@@ -182,9 +182,22 @@ def logits(model: torch.nn.Module, tb: Table, x: torch.Tensor) -> torch.Tensor:
     return out if tb.mask is None else out + tb.mask[x]
 
 
+FIXED_ORDER: list[int] | None = None  # --order: one fixed feature order (indices into cols) for fit and scoring
+# Fields ranked by single-feature AUC on the ORIGINAL 5k rows (no train labels), strongest first.
+ORIG_RANK = ["burnout_score", "engagement_score", "manager_support_score", "work_life_balance_score",
+             "overtime_hours_per_week", "salary_hike_pct", "performance_rating", "years_since_promotion", "job_role",
+             "perceived_ai_job_risk", "department", "last_review_score", "work_mode", "monthly_income",
+             "num_prior_companies", "commute_minutes", "job_level", "years_at_company", "stock_option_level", "age",
+             "education_level", "uses_ai_tools_at_work", "training_hours", "gender", "marital_status",
+             "business_travel_days_per_year", "total_working_years"]
+
+
 def field_perm(b: int, nc: int, mode: str, gen: torch.Generator) -> torch.Tensor:
     """Random field order; the label field (index nc-1) first, last, or at a uniform position."""
-    feat = torch.rand(b, nc - 1, device=DEV, generator=gen).argsort(1)
+    if FIXED_ORDER is not None:
+        feat = torch.as_tensor(FIXED_ORDER, device=DEV)[None, :].expand(b, -1)
+    else:
+        feat = torch.rand(b, nc - 1, device=DEV, generator=gen).argsort(1)
     lab = torch.full((b, 1), nc - 1, device=DEV)
     if mode == "first":
         return torch.cat([lab, feat], 1)
@@ -389,6 +402,8 @@ def main() -> None:
     ap.add_argument("--value_tokens", action="store_true",
                     help="one token per (column, value), embedding = mean of its GPT-2 BPE pieces (field-token LM "
                          "with a pretrained body)")
+    ap.add_argument("--order", default="",
+                    help="fixed feature order for fit and scoring: csv | rev | orig_desc | orig_asc | comma list")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     reads = READS if a.label == "any" else (a.label,)
@@ -415,6 +430,13 @@ def main() -> None:
         keep_cols = a.cols.split(",")
         assert set(keep_cols) <= set(cols), set(keep_cols) - set(cols)
         cols = [c for c in cols if c in keep_cols]
+    if a.order:
+        global FIXED_ORDER
+        named = {"csv": cols, "rev": cols[::-1], "orig_desc": ORIG_RANK, "orig_asc": ORIG_RANK[::-1]}
+        seq = named.get(a.order, a.order.split(","))
+        assert sorted(seq) == sorted(cols), set(cols) ^ set(seq)
+        FIXED_ORDER = [cols.index(c) for c in seq]
+        print(f"fixed order {a.order}: {seq[:4]} ...", flush=True)
     t0 = time.time()
     tb = Table([tr, te, og], cols, tok, a.value_tokens)
     ntr, nte = len(tr), len(te)
@@ -525,7 +547,7 @@ def main() -> None:
         torch.cuda.empty_cache()
 
 
-JOBS = ['--folds 1 --label first --k_val 4 --no_test --neg_frac 0.2 --value_tokens --model distilgpt2 --epochs 8 --tag _p_vt_ep8', '--folds 1 --label first --k_val 4 --no_test --neg_frac 0.2 --value_tokens --model gpt2 --epochs 8 --tag _p_vt_gpt2_ep8']
+JOBS = ['--folds 1 --no_test --neg_frac 0.2 --label first --k_val 4 --model gpt2 --bs 32 --epochs 8 --tag _p_gpt2_ep8', '--folds 1 --no_test --neg_frac 0.2 --model distilgpt2 --epochs 8 --label any --k_val 4 --tag _p_any_ep8']
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:

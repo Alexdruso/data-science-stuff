@@ -547,7 +547,7 @@ def main() -> None:
         torch.cuda.empty_cache()
 
 
-JOBS = ['--folds 1 --label first --k_val 1 --no_test --neg_frac 0.2 --value_tokens --model distilgpt2 --epochs 8 --order orig_desc --tag _p_vt_desc', '--folds 1 --label first --k_val 1 --no_test --neg_frac 0.2 --value_tokens --model distilgpt2 --epochs 8 --order orig_asc --tag _p_vt_asc']
+JOBS = ['--folds 1 --no_test --neg_frac 0.2 --model distilgpt2 --epochs 8 --label first --k_val 1 --order orig_desc --tag _p_desc', '--folds 1 --no_test --neg_frac 0.2 --model distilgpt2 --epochs 8 --label first --k_val 1 --order orig_asc --tag _p_asc']
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:

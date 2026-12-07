@@ -211,6 +211,7 @@ Measured facts:
 | 12-07 15:40 | **S-1 stacker screen**: pool_v3 rank-logits + the 37 generative members' raw standardized log-odds as extra columns (nested, C .001) | **+0.000045** | positive but < +0.0001; rank_logit discards the LLR scale, which carries a little signal for the family that carries the pool. S-2 (rank + raw for all 402 members, C .001/.0005) running |
 | 12-07 15:20 | **S-2**: rank-logit + raw standardized log-odds for all 402 members (804 cols, nested) | C .001 **+0.000064** / C .0005 +0.000038 | below +0.0001 alone; carry into pool_v4 together with new own legs |
 | 12-07 15:25 | **instrument calibration**: paired row bootstrap (100×) of pool_v3 − pool_v2 OOF AUC | delta +0.000028, **sd 0.0000078**, P(≤0) 0 | one-leg pool deltas ≥ ~+0.00002 are statistically real here; the +0.0001 bar is about private-LB relevance, not significance → accumulate real small gains into one rebuild |
+| 12-07 16:45 | **PR-2 pilot-b** (fold 1): value tokens distilgpt2 ep16 / BPE distilgpt2 ep16 | **0.83018** / 0.83595 (BPE ep8 0.83631) | fold_member in pool_v3: −0.000006 / +0.000012 → **value tokens FAIL** (−0.006 solo: 7.9k per-value embeddings overfit; also only 12% faster, 387 vs 345 rows/s, the 7.9k-way masked softmax eats the shorter rows). BPE length saturated at ep8. Value-token arms A/B (pilot-a, stuck QUEUED 5 h) cancelled before running |
 
 **PR-2 (12-07 11:20, before any number): field-token LM on a pretrained GPT-2 body** (`clm_leg.py --value_tokens`: each
 (column, value) is one token whose embedding starts as the mean of GPT-2's embeddings of the value's BPE pieces; a
@@ -238,6 +239,9 @@ generative members, vs .990-.996 among order-averaged ones, and earn large stack
 a fixed order is a distinct error "view". **Bar:** fold_member delta ≥ +0.0001 for either order, or ≥ +0.00015 for both
 jointly → full 5-fold legs (one per order). Expectation: solo ~0.8355-0.836, maxcorr ~.985, delta +0.00003-0.0001 each.
 Prior 25%.
+**PR-3 amended (16:55, before any PR-3 number):** the value-token base failed (PR-2), so the fixed orders run on the
+BPE base instead (`--order orig_desc|orig_asc`, distilgpt2 ep8, K=1; Kaggle `s6e12-pilot-c` v2); same bar. Also on Kaggle
+(`s6e12-pilot-a` v2, no bar change): BPE gpt2-124M ep8 (capacity) and BPE label-anywhere ep8, read the same way.
 
 ---
 
