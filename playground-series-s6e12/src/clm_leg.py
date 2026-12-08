@@ -39,6 +39,7 @@ DATA_DIR, RESULTS_DIR, SUBMISSIONS_DIR = competition_dirs(__file__)
 if os.environ.get("S6E12_DATA"):  # ceiling simulation (src/sim_ceiling.py)
     DATA_DIR = DATA_DIR / os.environ["S6E12_DATA"]
 DEV = os.environ.get("CLM_DEV", "cuda")
+DISC_W = 0.0
 READS = ("first", "last", "any")
 
 
@@ -242,6 +243,19 @@ def fit(model: torch.nn.Module, tb: Table, rows: np.ndarray, y_dev: torch.Tensor
                 ntok = (tgt >= 0).sum()
                 loss = (tl[~unl].sum() + nll_u.sum()) / ntok
                 del xu, tu, lgu, tlu
+            elif DISC_W > 0:  # s6e12 PR-5: generative NLL + DISC_W x CE of the model's own Bayes readout
+                x, tgt, _ = tb.assemble(idx, lab_b, perm_b)
+                xf, tf, _ = tb.assemble(idx, 1 - lab_b, perm_b)
+                lg = logits(model, tb, x)
+                tl = F.cross_entropy(lg.view(-1, lg.shape[-1]), tgt.reshape(-1), ignore_index=-100,
+                                     reduction="none").view(tgt.shape)
+                lgf = logits(model, tb, xf)
+                tlf = F.cross_entropy(lgf.view(-1, lgf.shape[-1]), tf.reshape(-1), ignore_index=-100,
+                                      reduction="none").view(tf.shape)
+                ll_t, ll_f = -tl.sum(1), -tlf.sum(1)
+                bce = -(ll_t - torch.logsumexp(torch.stack([ll_t, ll_f]), 0))
+                loss = tl.sum() / (tgt >= 0).sum() + DISC_W * bce.mean()
+                del xf, tf, lgf, tlf
             elif pos_w != 1.0:
                 x, tgt, _ = tb.assemble(idx, lab_b, perm_b)
                 lg = logits(model, tb, x)  # SIM-6: up-weight every token of the positive rows
@@ -370,8 +384,11 @@ def main() -> None:
                          "with a pretrained body)")
     ap.add_argument("--order", default="",
                     help="fixed feature order for fit and scoring: csv | rev | orig_desc | orig_asc | comma list")
+    ap.add_argument("--disc_w", type=float, default=0.0,
+                    help="s6e12 PR-5: add this x CE of the Bayes readout (row-level) to the token-mean gen loss")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
+    globals()["DISC_W"] = a.disc_w
     reads = READS if a.label == "any" else (a.label,)
     outs = {r: RESULTS_DIR / f"_clm{a.tag}_{r}" for r in reads}
     for o in outs.values():

@@ -54,6 +54,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                     help="rank-logits AND raw log-odds (standardized with the OOF mean/sd, test included) per member; "
                          "s6e12 S-2: +0.000064 over rank-logits alone")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--from_cache", default=None, help="skip bank loading: results/<name>.npz from --cache")
     return ap.parse_args(argv)
 
 
@@ -116,8 +117,13 @@ def build_pool(a: argparse.Namespace) -> Pool:
 
 def main() -> None:
     a = parse_args()
-    kept, Xo, Xt, y, ids, te_ids = build_pool(a)
-    if a.cache:
+    if a.from_cache:
+        z = np.load(RESULTS_DIR / f"{a.from_cache}.npz", allow_pickle=True)
+        kept, Xo, Xt, y, ids, te_ids = ([str(n) for n in z["names"]], z["Xo"], z["Xt"], z["y"], z["ids"],
+                                         z["te_ids"])
+    else:
+        kept, Xo, Xt, y, ids, te_ids = build_pool(a)
+    if a.cache and not a.from_cache:
         np.savez(RESULTS_DIR / f"{a.cache}.npz", Xo=Xo.astype(np.float32), Xt=Xt.astype(np.float32),
                  y=y, ids=ids, te_ids=te_ids, names=np.array(kept))
 

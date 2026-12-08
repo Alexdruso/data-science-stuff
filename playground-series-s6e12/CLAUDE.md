@@ -289,6 +289,9 @@ Naive Bayes (K=1) = 0.82522 on fold 1. Instrument: fold-1 solo AUC, then `fold_m
 
 | 12-08 09:55 | **PR-4 mixture leg, fold 1** (Kaggle P100 `s6e12-mix-p1`, 14 min; K ∈ {128, 512, 2048} by inner held-out ll → 128/128, 3 restarts) | solo **0.78646** (< naive Bayes .82522) | fold_member in pool_v3: **−0.000024**, maxcorr .854 → **FAIL**. Held-out ll is best at the smallest K for both classes: a separate density per class spends its capacity on the joint of x, and the density errors do not cancel in the log-ratio (the AR members share one network across both labels, so they do). Generative families that fit P(x\|y) per class separately are closed |
 
+| 12-08 10:30 | **pool_v5** = pool_v4 recipe + harvest 3 (`--rank_raw`, C .001; cached `results/pool_v5.npz`, 3.4 GB; `pool_stack.py --from_cache` added: the bank load alone takes ~20 min) | **0.837835** | vs pool_v4 0.837839 → **harvest 3 null** (new fixed-order / exact-value GenTFs and 10-fold trees absorbed) |
+| 12-08 10:35 | **per-fold member normalisation** (cached pool_v3; rank-logit within each community fold instead of over all OOF rows) | pooled 0.837774 → **0.837807**; per-fold-mean AUC 0.837784 → **0.837808** | **+0.000024 on the fold-invariant metric** → real stacker fix. Members' pooled-minus-per-fold AUC: mean −0.00024, worst −0.0116 (some public members carry large fold-model scale shifts that a global rank turns into noise; test files have none). `pool_stack.py --perfold` (raw columns standardized per fold, test mapped with the mean of the per-fold mean/sd) |
+
 **PR-5 (12-08 10:25, before any number): generative-discriminative hybrid LM** (`clm_leg.py --disc_w λ`): the PR-1 recipe
 (distilgpt2, label first, ep8, lr 2e-4, bs 64, 20% negatives, K=4 val) trained from scratch with loss = token-mean gen
 NLL + λ · CE of the model's own Bayes readout (each row assembled with its true and its flipped label under one column
@@ -299,6 +302,8 @@ positives per fold and is not positive-limited, and PR-4 just showed that where 
 label-relevant part) is what decides a generative leg. **Bar:** best arm fold_member delta ≥ +0.00005 (pool_v3, fold 1)
 → full 5-fold leg. Expectation: solo 0.8360-0.8370, delta 0 to +0.00005 (the readout is still the same kind as the gen
 members). Prior 15%.
+**PR-5 amended (10:45, before any number):** the 2×T4 kernel sat QUEUED 25 min; re-pushed as `s6e12-hyb-b` on a P100 with
+arm B (λ=10) only (two arms on one GPU would cost ~7 of the week's ~10 remaining GPU hours). Same bar.
 
 ---
 
