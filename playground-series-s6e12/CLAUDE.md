@@ -292,11 +292,17 @@ Naive Bayes (K=1) = 0.82522 on fold 1. Instrument: fold-1 solo AUC, then `fold_m
 | 12-08 10:30 | **pool_v5** = pool_v4 recipe + harvest 3 (`--rank_raw`, C .001; cached `results/pool_v5.npz`, 3.4 GB; `pool_stack.py --from_cache` added: the bank load alone takes ~20 min) | **0.837835** | vs pool_v4 0.837839 → **harvest 3 null** (new fixed-order / exact-value GenTFs and 10-fold trees absorbed) |
 | 12-08 10:35 | **per-fold member normalisation** (cached pool_v3; rank-logit within each community fold instead of over all OOF rows) | pooled 0.837774 → **0.837807**; per-fold-mean AUC 0.837784 → **0.837808** | **+0.000024 on the fold-invariant metric** → real stacker fix. Members' pooled-minus-per-fold AUC: mean −0.00024, worst −0.0116 (some public members carry large fold-model scale shifts that a global rank turns into noise; test files have none). `pool_stack.py --perfold` (raw columns standardized per fold, test mapped with the mean of the per-fold mean/sd) |
 
-| 12-08 11:22 | **pool_v5pf** = pool_v5 with `--perfold` (C .0005/.001/.002) | .837813 / .837837 / **0.837840** | vs pool_v5 .837835 → **+0.000002: null at the deliverable**. The per-fold gain seen on rank-only pool_v3 is already carried by the raw columns of `--rank_raw`. Not submitted (pool_v4 0.837839 stays) |
+| 12-08 11:22 | **pool_v5pf** = pool_v5 with `--perfold` (C .0005/.001/.002) | .837813 / .837837 / **0.837840** | vs pool_v5 .837835 → **+0.000002: null at the deliverable**. The per-fold gain seen on rank-only pool_v3 is already carried by the raw columns of `--rank_raw`. Submitted 14:30 on user prompt (unused daily slot; same OOF as pool_v4, newest member set → selectable as a final; its LB delta vs pool_v4 is public noise) |
 | 12-08 11:25 | adversarial validation train vs test (LGBM, 5-fold, raw columns) | AUC **0.5002** | no covariate shift → OOF ranks sub-0.001 candidates reliably here (unlike s6e7) |
 | 12-08 11:25 | read: utkarshkviim "Do one-tick public gains survive private?" (600 simulated 20/80 splits of OOF) | public SE per file **0.0019**, private 0.0008; a step moving ranks by 1e-5 carries ~1.1 ticks of public noise | the LB top (0.83945 vs our 0.83897) is within public noise/selection; private is decided by real OOF gains → keep pricing on OOF only |
 
 | 12-08 11:30 | **PR-6 LM-boost** (`lmboost_leg.py`; base = mean of lm_bpe_ep8/desc/asc log-odds, OOF 0.83657) | v1 raw base: OOF **0.83629** (every fold below its base); v2 Platt-calibrated base (a≈.93, b≈−.14 per fold): **0.83652**, early stop at 5-97 trees | **FAIL** (solo below its own base; no pool pricing needed). Uncalibrated, the trees spend splits on the LM's scale (log-loss gain, rank loss); calibrated, they find nothing. → raw-field trees see **no structure the LMs miss**; the pool's +0.0012 over the best LM is error averaging across many independent estimates, not missed structure |
+
+| 12-08 11:50 | screen: member-dispersion shrinkage (row sd of standardized member rank-logits, all 402 / 63 generative; nested LR [z, s, z·s] on pool_v4) | 0.837838 / 0.837837 vs 0.837837; z·s coef −0.004 | **null**: member disagreement carries no uncertainty signal the logit-space LR lacks (third confidence-modulator null after d1 and segments) |
+
+| 12-08 14:20 | **PR-5 hybrid LM, arm B λ=10, fold 1** (Kaggle T4 `s6e12-hyb-t4`, 179 rows/s, 2.6 h) | solo **0.83480** (paired gen-only PR-1 f1 0.83631: **−0.0015**) | fold_member in pool_v3 **+0.000000**, maxcorr .9905 → **FAIL**. With 10× s6e11's positives the discriminative term still costs the LM solo accuracy → the s6e11 diagnosis (too few positives) was wrong; the cost is intrinsic. Hybrid objectives closed in all doses (s6e11 λ .1/1, s6e12 λ 10) |
+
+| 12-08 14:55 | screen: tighter member dedup on cached pool_v5 (greedy by AUC on rank corr, raw twins dropped with their member; nested C .001/.002) | dedup .999 (386 members) **0.837800** / .998 (326) 0.837769 / .995 (166) 0.837752 vs .9999 (433) 0.837835 | **monotone loss**: members at rank corr .995-.9999 still carry independent signal that the L2 stacker averages; near-copies are not stacker noise → keep dedup .9999 |
 
 **PR-6 (12-08 11:26, before any number): LM-boost leg** (`src/lmboost_leg.py`, CPU): LightGBM (raw fields, native
 categoricals, 15 leaves, lr .03, inner-10% early stopping, never the scored fold) with `init_score` = our LM log-odds
@@ -323,6 +329,11 @@ arm B (λ=10) only (two arms on one GPU would cost ~7 of the week's ~10 remainin
 ---
 
 ## Next steps (remove each item when implemented)
+
+0. (12-08) **Test-side order noise in our LM legs**: lm_bpe_ep8/desc/asc were scored K=4 orders on val but K=2 on test, so
+   our top-weighted member (pool_v5 weight .065 + .051 raw) is noisier on test than the stacker assumes — invisible in CV,
+   costs private. Any future LM leg: `--k_test` ≥ `--k_val` and `--keep_models` (also enables a ceiling simulation:
+   sample from the saved label-first LM, compare students to its exact Bayes posterior, measure the headroom).
 
 1. Read the top public notebooks (`kaggle kernels pull`): asteriospanoras OOF bank,
    goodpjw2008 "265 OOF + GenTF bag", georgymamarin "16-model stack", lucifer19 "Generator
