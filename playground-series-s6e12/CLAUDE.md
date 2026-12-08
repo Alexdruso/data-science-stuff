@@ -306,6 +306,8 @@ Naive Bayes (K=1) = 0.82522 on fold 1. Instrument: fold-1 solo AUC, then `fold_m
 
 | 12-08 18:30 | harvest 4 (evening): superduperspacezebra k50 BPE-NLL trees (3) + k52 original-Parzen-kNN trees (2, solo .83704), dimitrios v2 (+3: m022, m027, m028 causal_perm4) → `data/public_oof3/k50`, `data/public_conv3/dimi_v2`. **pool_v6** = pool_v5pf recipe (`--rank_raw --perfold`, C .002) + these (cached `results/pool_v6.npz`) | **0.837848** | +0.000008 over pool_v5pf, +0.000009 over pool_v4 (≈1 sd) → below bar; submitted 18:30 as the newest finals candidate |
 
+| 12-08 20:30 | harvest check 5: datasets updated since 14:00 UTC | dhananjayk own-members (manifest/lb_history only; prediction files byte-identical) | nothing new → pool_v6 stays the best OOF |
+
 **PR-6 (12-08 11:26, before any number): LM-boost leg** (`src/lmboost_leg.py`, CPU): LightGBM (raw fields, native
 categoricals, 15 leaves, lr .03, inner-10% early stopping, never the scored fold) with `init_score` = our LM log-odds
 (mean of lm_bpe_ep8 / desc / asc OOF logits on train rows, their test means on test), so the trees fit only what the
