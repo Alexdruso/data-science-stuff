@@ -264,6 +264,29 @@ BPE base instead (`--order orig_desc|orig_asc`, distilgpt2 ep8, K=1; Kaggle `s6e
 - Next own ideas (not yet run): several more fixed orders if PR-3 passes (CSV/reverse already public; e.g. dependency-chain
   orders, `--order` takes any comma list); re-harvest public banks once per session (new OOF datasets appear daily).
 
+## Day 2 session (2026-12-08, 09:00 → 22:00)
+
+LB 09:00: top 0.83945 (URAD, 12-01), ours 0.83897 (#~17; a dozen teams at 0.83897-0.83903 = the public blends).
+
+| Time | Run | Description | OOF AUC / result |
+|---|---|---|---|
+| 12-08 09:05 | **PR-3 fixed-order BPE LM legs**, full 5 folds (Kaggle P100 overnight; `lm_bpe_desc`, `lm_bpe_asc`) | desc folds .83565/.83591/.83403/.83618/.83476, OOF **0.83530**; asc OOF **0.83423** | pool_v3 + leg (pool_lab, C .001): **−0.000005 / −0.000004 → FAIL**. A fixed order on the BPE base is absorbed; the LM-variant axis (value tokens, capacity, length, label position, fixed order) is closed |
+| 12-08 09:30 | screen: generator memorisation via `monthly_income` (98.2% of train incomes occur in the original, 3,864 distinct there) | income-source row shares 5.29 fields vs 4.01 for a random original row; its label AUC **0.503** | **null**: the generator does not copy rows; the original's per-row label noise is not inherited |
+| 12-08 09:35 | screen: id-order structure (label autocorrelation, pool_v4 residual lags 1/2/10, 1000-id block means, feature lag-1 corr) | all ≈ 0 (block sd .0101 vs .0104 expected) | **null**: ids are a random permutation |
+| 12-08 10:20 | screen: nearest-original distance d1 (20 numerics, orig-standardized) as a confidence modulator of pool_v4 | pool AUC by d1 quintile .807 → .862; nested LR [z, d1, z·d1] **0.837836** vs z alone 0.837837 | **null**: far rows are extreme rows, the pool already ranks them |
+| 12-08 10:30 | harvest 3 (once per session): k32 fixed-order GenTF (3 orders × plain/wllr), k40 exact-value GenTF (4 orders × 2) + k42 10-fold CatBoost/LGBM, noir1112 v3, next2060 (GLM-boost pair, TabM, RealMLP ×5 seeds), ramprasad v4 → `data/public_oof3`, `data/public_conv3` | — | georgymamarin "55 models" = the members we had. pool_v5 running |
+
+**PR-4 (12-08 10:40, before any number): class-conditional latent-class mixture leg** (`src/mix_leg.py`). P(x|y) =
+Σ_k π_k Π_j θ_kj(x_j), K components per class, fit by EM on the fold's training rows of each class (fields as exact-value
+codes; `monthly_income` as 256 label-free quantile bins over train+test; Dirichlet smoothing). Score = log P(x|1) −
+log P(x|0) + prior log-odds, averaged over 3 EM restarts. K chosen per class by held-out log-likelihood on an inner 10%
+split (label-free criterion, never the scored fold). Rationale: the generative family carries the pool (−0.00026 without
+it) and every generative member is an autoregressive transformer; a mixture-of-products density has a different
+inductive bias (global latent clusters instead of chained conditionals), so its estimation errors should differ in kind.
+Naive Bayes (K=1) = 0.82522 on fold 1. Instrument: fold-1 solo AUC, then `fold_member_eval` inside the latest cached pool.
+**Bar:** fold_member delta ≥ +0.00005 on fold 1 → full 5-fold leg (then the pool bar +0.0001 / real-by-bootstrap
+≥ +0.00005 applies). Expectation: solo 0.830-0.834 (below the AR members), maxcorr ~.97, delta 0 to +0.00005. Prior 15%.
+
 ---
 
 ## Next steps (remove each item when implemented)
