@@ -292,6 +292,19 @@ Naive Bayes (K=1) = 0.82522 on fold 1. Instrument: fold-1 solo AUC, then `fold_m
 | 12-08 10:30 | **pool_v5** = pool_v4 recipe + harvest 3 (`--rank_raw`, C .001; cached `results/pool_v5.npz`, 3.4 GB; `pool_stack.py --from_cache` added: the bank load alone takes ~20 min) | **0.837835** | vs pool_v4 0.837839 → **harvest 3 null** (new fixed-order / exact-value GenTFs and 10-fold trees absorbed) |
 | 12-08 10:35 | **per-fold member normalisation** (cached pool_v3; rank-logit within each community fold instead of over all OOF rows) | pooled 0.837774 → **0.837807**; per-fold-mean AUC 0.837784 → **0.837808** | **+0.000024 on the fold-invariant metric** → real stacker fix. Members' pooled-minus-per-fold AUC: mean −0.00024, worst −0.0116 (some public members carry large fold-model scale shifts that a global rank turns into noise; test files have none). `pool_stack.py --perfold` (raw columns standardized per fold, test mapped with the mean of the per-fold mean/sd) |
 
+| 12-08 11:25 | **pool_v5pf** = pool_v5 with `--perfold` (C .0005/.001/.002) | .837813 / .837837 / **0.837840** | vs pool_v5 .837835 → **+0.000002: null at the deliverable**. The per-fold gain seen on rank-only pool_v3 is already carried by the raw columns of `--rank_raw`. Not submitted (pool_v4 0.837839 stays) |
+| 12-08 11:30 | adversarial validation train vs test (LGBM, 5-fold, raw columns) | AUC **0.5002** | no covariate shift → OOF ranks sub-0.001 candidates reliably here (unlike s6e7) |
+| 12-08 11:35 | read: utkarshkviim "Do one-tick public gains survive private?" (600 simulated 20/80 splits of OOF) | public SE per file **0.0019**, private 0.0008; a step moving ranks by 1e-5 carries ~1.1 ticks of public noise | the LB top (0.83945 vs our 0.83897) is within public noise/selection; private is decided by real OOF gains → keep pricing on OOF only |
+
+**PR-6 (12-08 11:45, before any number): LM-boost leg** (`src/lmboost_leg.py`, CPU): LightGBM (raw fields, native
+categoricals, 15 leaves, lr .03, inner-10% early stopping, never the scored fold) with `init_score` = our LM log-odds
+(mean of lm_bpe_ep8 / desc / asc OOF logits on train rows, their test means on test), so the trees fit only what the
+LMs miss. Rationale: the public trees that consume generative evidence (k34 hpvte-NLL LGBM/XGB) hold top-5 pool weights;
+ours would start from a different generative base (BPE LMs, 3 orders). Caveat: the train rows' LM values are OOF from
+models that saw the GBDT's val fold (the usual second-level subtlety, same as the pool stack). Instrument: pool_v5 cached
++ leg (`pool_lab.py --pool pool_v5 --add`, nested C .001). **Bar:** delta ≥ +0.00005. Expectation: solo 0.8370-0.8375,
+delta +0.00002. Prior 15%.
+
 **PR-5 (12-08 10:25, before any number): generative-discriminative hybrid LM** (`clm_leg.py --disc_w λ`): the PR-1 recipe
 (distilgpt2, label first, ep8, lr 2e-4, bs 64, 20% negatives, K=4 val) trained from scratch with loss = token-mean gen
 NLL + λ · CE of the model's own Bayes readout (each row assembled with its true and its flipped label under one column
