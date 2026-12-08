@@ -304,6 +304,8 @@ Naive Bayes (K=1) = 0.82522 on fold 1. Instrument: fold-1 solo AUC, then `fold_m
 
 | 12-08 14:55 | screen: tighter member dedup on cached pool_v5 (greedy by AUC on rank corr, raw twins dropped with their member; nested C .001/.002) | dedup .999 (386 members) **0.837800** / .998 (326) 0.837769 / .995 (166) 0.837752 vs .9999 (433) 0.837835 | **monotone loss**: members at rank corr .995-.9999 still carry independent signal that the L2 stacker averages; near-copies are not stacker noise → keep dedup .9999 |
 
+| 12-08 18:30 | harvest 4 (evening): superduperspacezebra k50 BPE-NLL trees (3) + k52 original-Parzen-kNN trees (2, solo .83704), dimitrios v2 (+3: m022, m027, m028 causal_perm4) → `data/public_oof3/k50`, `data/public_conv3/dimi_v2`. **pool_v6** = pool_v5pf recipe (`--rank_raw --perfold`, C .002) + these (cached `results/pool_v6.npz`) | **0.837848** | +0.000008 over pool_v5pf, +0.000009 over pool_v4 (≈1 sd) → below bar; submitted 18:30 as the newest finals candidate |
+
 **PR-6 (12-08 11:26, before any number): LM-boost leg** (`src/lmboost_leg.py`, CPU): LightGBM (raw fields, native
 categoricals, 15 leaves, lr .03, inner-10% early stopping, never the scored fold) with `init_score` = our LM log-odds
 (mean of lm_bpe_ep8 / desc / asc OOF logits on train rows, their test means on test), so the trees fit only what the
@@ -327,7 +329,7 @@ members). Prior 15%.
 arm B (λ=10) only (two arms on one GPU would cost ~7 of the week's ~10 remaining GPU hours). Same bar.
 
 ### 12-08 hand-off (15:10, updated at session end)
-- **Best submitted: pool_v4 0.837839**; pool_v5pf 0.837840 (same OOF, newest member set) also on the board since 14:30.
+- **Best OOF on the board: pool_v6 0.837848** (18:30); pool_v4 0.837839 and pool_v5pf 0.837840 also submitted.
   LB 12-08 09:00: ours 0.83897, top 0.83945 = inside public noise (public SE 0.0019 per file).
 - Closed today (all against pre-registered bars or as screens): PR-3 fixed-order LMs, PR-4 per-class mixture density,
   PR-5 generative-discriminative hybrid (λ 10, intrinsic −0.0015 solo), PR-6 LM-boost; memorisation, id order,
