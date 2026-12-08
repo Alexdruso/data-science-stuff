@@ -39,6 +39,33 @@ def tf_raw(v: np.ndarray) -> np.ndarray:
     return (v - v.mean()) / (v.std() + 1e-12)
 
 
+def perfold_transform(Xo: np.ndarray, Xt: np.ndarray, names: list[str], y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Per-community-fold normalisation: rank columns -> rank-logit within the fold; raw columns ('raw:') -> standardized
+    within the fold, test mapped with the mean of the per-fold means / sds (test = mean of the fold models)."""
+    from scipy.stats import rankdata
+
+    from data_science_stuff.kaggle.cv import fold_assignment
+
+    f = fold_assignment(y)
+    Xo, Xt = Xo.copy(), Xt.copy()
+    for j, n in enumerate(names):
+        if n.startswith("raw:"):
+            ms, ss = [], []
+            for k in range(1, 6):
+                m = f == k
+                mu, sd = Xo[m, j].mean(), Xo[m, j].std() + 1e-12
+                Xo[m, j] = (Xo[m, j] - mu) / sd
+                ms.append(mu)
+                ss.append(sd)
+            Xt[:, j] = (Xt[:, j] - np.mean(ms)) / np.mean(ss)
+        else:
+            for k in range(1, 6):
+                m = f == k
+                r = rankdata(Xo[m, j]) / (m.sum() + 1)
+                Xo[m, j] = np.log(r / (1 - r))
+    return Xo, Xt
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ext", nargs="*", default=["ext"])
@@ -54,6 +81,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                     help="rank-logits AND raw log-odds (standardized with the OOF mean/sd, test included) per member; "
                          "s6e12 S-2: +0.000064 over rank-logits alone")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--perfold", action="store_true",
+                    help="s6e12 12-08: rank-logit / standardize every member within each community fold (removes "
+                         "fold-model scale shifts; +0.000024 per-fold-mean AUC on pool_v3)")
     ap.add_argument("--from_cache", default=None, help="skip bank loading: results/<name>.npz from --cache")
     return ap.parse_args(argv)
 
@@ -123,6 +153,8 @@ def main() -> None:
                                          z["te_ids"])
     else:
         kept, Xo, Xt, y, ids, te_ids = build_pool(a)
+    if a.perfold:
+        Xo, Xt = perfold_transform(Xo, Xt, kept, y)
     if a.cache and not a.from_cache:
         np.savez(RESULTS_DIR / f"{a.cache}.npz", Xo=Xo.astype(np.float32), Xt=Xt.astype(np.float32),
                  y=y, ids=ids, te_ids=te_ids, names=np.array(kept))
