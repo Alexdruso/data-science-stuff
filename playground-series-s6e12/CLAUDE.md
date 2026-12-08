@@ -326,6 +326,22 @@ members). Prior 15%.
 **PR-5 amended (10:45, before any number):** the 2×T4 kernel sat QUEUED 25 min; re-pushed as `s6e12-hyb-b` on a P100 with
 arm B (λ=10) only (two arms on one GPU would cost ~7 of the week's ~10 remaining GPU hours). Same bar.
 
+### 12-08 hand-off (15:10, updated at session end)
+- **Best submitted: pool_v4 0.837839**; pool_v5pf 0.837840 (same OOF, newest member set) also on the board since 14:30.
+  LB 12-08 09:00: ours 0.83897, top 0.83945 = inside public noise (public SE 0.0019 per file).
+- Closed today (all against pre-registered bars or as screens): PR-3 fixed-order LMs, PR-4 per-class mixture density,
+  PR-5 generative-discriminative hybrid (λ 10, intrinsic −0.0015 solo), PR-6 LM-boost; memorisation, id order,
+  nearest-original and member-dispersion modulators, per-fold normalisation (null with --rank_raw), tighter dedup
+  (monotone loss), harvest 3 (null). No covariate shift (AV .5002).
+- What the day established: the LMs miss no structure that raw-field trees can find (PR-6); the pool's +0.0012 over the best
+  member is averaging of many independent estimates, including near-copies at rank corr .995-.9999 (dedup screen). A new
+  member pays only if it is accurate *and* errs independently of ~60 public generative members; every own leg so far
+  correlates ≥ .99 with them or is weak.
+- Kaggle GPU: ~2.6 h used today (mix-p1 14 min, hyb-t4 2.6 h); ~6 h left before the weekly reset. Queues stall for >1 h:
+  push a twin on the other accelerator and delete the loser.
+- Next: daily harvest (new banks keep appearing; 3 sources/day so far); test-side K fix for future LM legs (next steps 0);
+  finals by nested CV at the end (pool_v4 / pool_v5pf / later pools).
+
 ---
 
 ## Next steps (remove each item when implemented)
