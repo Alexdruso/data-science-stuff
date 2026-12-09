@@ -346,6 +346,28 @@ arm B (λ=10) only (two arms on one GPU would cost ~7 of the week's ~10 remainin
 - Next: daily harvest (new banks keep appearing; 3 sources/day so far); test-side K fix for future LM legs (next steps 0);
   finals by nested CV at the end (pool_v4 / pool_v5pf / later pools).
 
+## Day 3 session (2026-12-09, 10:00 → 22:00)
+
+LB 10:00: top 0.83945 (URAD, 12-01, unchanged), the public blends 0.83899-0.83922. Kaggle GPU weekly quota (30 h) is
+**exhausted** (push refused) → GPU work runs locally at 50% duty (`MLM_DUTY=0.5`, ~88 W of 160 W) to stay clear of the
+reboot trigger. Public read: mathsonchain's final pair CV 0.837477 (below our 0.837848).
+
+**PR-7 (12-09 10:55, before any number): label-conditioned masked field transformer, PLL readout** (`src/mlm_leg.py`).
+Every generative member of the pool (193 matching names; no masked / bidirectional / pseudo-likelihood member) is an
+autoregressive chain. This leg is a bidirectional encoder over exact-value field tokens (values with count < 10 → quantile
+bins; vocab 5.7k) + a label token, trained with an any-subset masking objective (45% single-field masks, 40% U(0,1)-rate
+masks, 15% label-only; label also masked w.p. .25). Readouts: **pll** = Σ_j log P(x_j|x_−j,y=1) − log P(x_j|x_−j,y=0)
+= 27·LLR(x) − Σ_j LLR(x_−j) (a different functional of the generative model than the chain-rule LLR), **direct** = label
+masked, all fields visible. Arm: d256, 6 layers, 12 epochs, lr 1e-3, bs 1024, all fold-train rows, fixed epochs (no early
+stopping). Instrument: fold-1 solo AUCs, then `fold_member_eval` inside pool_v6 (both readouts, and jointly).
+**Bar:** fold-1 fold_member delta ≥ +0.00005 for either readout or jointly → keep the 5-fold run (already running) and
+price at the pool (≥ +0.0001 submit; real-by-bootstrap ≥ +0.00005 → board candidate). Expectation: direct 0.834-0.836,
+pll 0.830-0.835, maxcorr with the pool's members ~.97-.98, delta 0 to +0.00005. Prior 20%.
+
+| Time | Run | Description | OOF AUC / result |
+|---|---|---|---|
+| 12-09 10:10 | harvest 5 (once per session): godofthunder2407 LightGBM ensemble (337 MB), georgymamarin 55-model update, jinusun credited partner files → `data/public_oof4/` | — | conversion/pricing pending |
+
 ---
 
 ## Next steps (remove each item when implemented)
