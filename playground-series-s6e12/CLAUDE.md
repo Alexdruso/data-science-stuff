@@ -401,6 +401,9 @@ Attribution: B − A solo. Expectation: A solo 0.8360-0.8368 (public any-order G
 | 12-10 15:10 | **S-3 per-member basis expansion** (114 generative raw columns; cached pool_v6, C .002) | sq **−0.000010** (boot sd .000004) / hinge **−0.000008** (sd .000010) | **FAIL**: rank-logit + raw (2 bases) already carry all per-member shape; more bases only add L2-shrunk noise. With s6e11's combiner closures the stacker axis is closed in input form too |
 | 12-10 15:45 | **PR-9 order-averaging depth** (saved PR-8 fold-1 models rescored with 48 new orders) | B mean K16 .83552 / K32 .83556 / **K64 .83555**; A K16 .83539 / K64 .83542 | K64 − K16 **+0.00003** (bar +0.0002) → **FAIL**: order noise is spent by K16. Pool reads anyway: B K64 **−0.000003**, A+B (2 seeds × 64 orders, solo .83578) **−0.000001** → neither order depth nor seed bagging of an own generative member moves pool_v6 |
 | 12-10 16:50 | harvest 6b: dariushafshar super-bank **v2** (341 members, updated 12-10; we had pooled v1 = 191 → the 154 members it aggregated on 12-08 were never priced) → `data/public_oof5/superbank_v2`, converted `data/public_conv5/superbank_v2` | 170 members have max rank-logit corr < .9999 with pool_v6; the 28 most distinct (corr .984-.998: monya1 pair-cross NN / SwiGLU / ResMLP / screened GA2Ms / pairte12 trees, abulrob NNs, goodpjw toktf_v2, zhurunda TabResNet, ...) priced **jointly** (`src/pool_add_joint.py`, rank-logit + raw) | C .002 **−0.000006** (boot sd .000003) / C .001 **−0.000002** → **null**; no pool_v7. Re-pull aggregated banks each harvest (they grow by absorbing others) |
+| 12-10 17:45 | **SIM-1 ceiling simulation** (`src/sim_aot.py`: world sampled from the saved PR-8 B fold-1 AOT, 699,689 rows, y ~ Bern(.1779), fields in the FIXED csv order → exact Bayes in one pass; `src/sim_students.py`) | **Bayes 0.84134**; LGBM baseline recipe **0.83522** (real .83553); LR one-hot **0.83080** (real .83105) | the sim reproduces both real students to ≤ 0.0003 → a faithful lab at the student level. **Bayes − LGBM = 0.0061** vs real pool − LGBM = 0.0023 → up to ~0.0035 above pool_v6 *if* the real world matches (caveat below) |
+| 12-10 17:50 | SIM-1 decomposition, fold 1 (`src/sim_oracle.py`) | Bayes .84224; LGBM on labels .83557 (corr with Bayes .978); **LGBM regressing the noise-free Bayes log-odds .83879** (corr .990, still improving at 3000 trees); LGBM on 50% of labels .83475 | gap 0.0067 = ~0.0032 label-noise estimation error (halving labels −0.0008, real −0.0006) + **≥ 0.0035 function class** (trees cannot represent the AR-transformer Bayes function even from a noise-free target). Caveat: the sim generator is a fitted model, so its Bayes includes its own fitting idiosyncrasies (unlearnable from samples), as the real GReaT generator has seed-specific ones → the reachable share is open; the AOT student (well-specified class) reads it |
+| 12-10 18:35 | **SIM-1 well-specified student**: PR-8 AOT recipe (labeled, 14 ep, K=16) trained on the sim world, fold 1 (`AOT_SIM=sim_aot src/aot_leg.py`) | **0.83748** (K1 .83643 / K4 .83726); corr with Bayes .986, with sim LGBM .975; AOT + LGBM average **.83830** | even the correctly specified class sits **0.0048 below Bayes** (.84224) with 560k labels, and a 2-class average 0.0039 below → the gap is **shared estimation error from finite labels** (s6e11 SIM finding, again): no member/stacker lever can close it, which is why this week's levers all read ~1e-5. The sim favours the AOT class (+0.0019 over LGBM; on real data they tie at ~.8355) → a ceiling lab, not a recipe lab |
 | 12-10 | next step 0 (K=2 test vs K=4 val on our LM legs) re-examined | — | **moot**: a member's test file is the mean of its 5 fold models, so each test row averages 10 order draws over 5 models — less noisy than the single-model K=4 val score. Closed |
 
 **S-3 (12-10 12:12, before any number): per-member basis expansion in the stacker** (`src/stack_basis.py`). `--rank_raw`
@@ -418,6 +421,23 @@ the K16/32/64 curve and `fold_member_eval` of the K64 readouts and of their A+B 
 **Bar:** K64 − K16 ≥ +0.0002 solo **and** fold_member delta (best of A, B, A+B at K64) ≥ +0.00005 → a K≥64 multi-seed
 AOT leg goes on the Kaggle queue for the GPU reset (5 folds × 2 seeds), and the BPE LM leg is rescored deeper.
 Expectation: K64 +0.0001…+0.0002 over K16 (≈ 1/K decay), pool delta 0…+0.00003 (still maxcorr ~.99). Prior 15%.
+
+### 12-10 hand-off (18:45)
+- **No new best; nothing submitted today.** Best OOF stays **pool_v6 0.837848** (on the board with pool_v4 / pool_v5pf). LB
+  09:45: ours 0.83897, top 0.83945 (URAD, 12-01), Alexander Biller 0.83922 (12-09); the public stacks cluster at 0.83898.
+- Closed today (all against pre-registered bars or as screens): PR-8 transductive any-order LM (B −0.000005, B − A solo +0.00013 ±
+  0.00017), PR-9 order depth K64 (+0.00003 solo; pool −0.000003, 2-seed −0.000001), S-3 per-member basis stacker (−0.000010 /
+  −0.000008), harvest 6 (Dimitrios v4 GRU/LSTM/perm7 ≤ +0.000003) and 6b (super-bank v2, 28 most-distinct members jointly −0.000006 /
+  −0.000002), original-only members (≤ +0.000001), Hamming-kernel memorisation (≤ +0.000003), near twins (none exist at ≥ 25/27 fields).
+- **SIM-1 (the day's real finding):** a world sampled from our AOT reproduces the real LR/LGBM to ≤ 0.0003; its exact Bayes is 0.0061
+  above LGBM, and even the well-specified student stays 0.0048 below Bayes → the headroom is estimation error that more members cannot
+  remove. Expect the pool to move only by real *information*; harvesting keeps the pool level with the public, finals keep it robust.
+- Already closed in s6e11, do not re-pitch (grep there first): semi-supervised EM, orig-only replica e10-e120, replica-init GReaT
+  Storyteller, dropout ≠ 0.1, L1/enet/non-negative/clustered/dispersion/region/GBDT/pairwise stackers, meta reweighting.
+- Untested (needs Kaggle GPU after the weekly reset): a label-first GReaT-format leg with the *public* GenTF recipe's capacity
+  (our AOT .8354 < public GenTF .8369 on real data — the gap is our implementation, not the class); SIM-2: does a *pool* of sim students
+  (AOT seeds + LGBM + LR) stall at the same distance from Bayes as the real pool does from the LB top?
+- Kaggle GPU still exhausted; local GPU used at 50% duty all day without a reboot.
 
 ---
 

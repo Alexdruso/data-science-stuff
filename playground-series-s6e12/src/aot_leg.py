@@ -236,6 +236,11 @@ def main() -> None:
     a = ap.parse_args()
     out = Path(a.out) if a.out else Path(__file__).resolve().parent.parent / "results"
     Xtr, Xte, y, sizes = load()
+    if os.environ.get("AOT_SIM"):  # ceiling simulation world (src/sim_aot.py): local codes -> global codes
+        sd = Path(__file__).resolve().parent.parent / "data" / os.environ["AOT_SIM"]
+        Xtr = np.load(sd / "codes.npy").astype(np.int64) + np.concatenate([[0], np.cumsum(sizes)[:-1]])
+        y = np.load(sd / "y.npy")
+        Xte = Xtr[:8]
     folds = np.zeros(len(y), dtype=np.int64)
     for f, (_, va) in enumerate(StratifiedKFold(5, shuffle=True, random_state=42).split(np.zeros(len(y)), y), 1):
         folds[va] = f
