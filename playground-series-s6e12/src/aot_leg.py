@@ -253,7 +253,7 @@ def main() -> None:
     for k in a.folds:
         tr = np.where(folds != k)[0]
         va = np.where(folds == k)[0]
-        torch.manual_seed(1000 + k)
+        torch.manual_seed(1000 + k + 7919 * int(os.environ.get("AOT_SEED", "0")))
         model = AOT(sizes, a.d, a.layers, a.heads, a.drop).to(DEV)
         t0 = time.time()
         tr_t = torch.as_tensor(tr, device=DEV)
@@ -265,7 +265,7 @@ def main() -> None:
             score(model, Xtr_t[torch.as_tensor(va[:20000], device=DEV)], a.k, 0)
             print(f"score {20000 / (time.time() - t0):.0f} rows/s at K={a.k}", flush=True)
             return
-        fit(model, Xtr_t[tr_t], Y[tr_t], a.epochs, a.lr, a.bs, 1000 + k, U, a.bs_u, a.lam_u)
+        fit(model, Xtr_t[tr_t], Y[tr_t], a.epochs, a.lr, a.bs, 1000 + k + 7919 * int(os.environ.get("AOT_SEED", "0")), U, a.bs_u, a.lam_u)
         if a.keep:
             torch.save(model.state_dict(), dirs["raw"] / f"f{k}_model.pt")
         L = score(model, Xtr_t[torch.as_tensor(va, device=DEV)], a.k, k)

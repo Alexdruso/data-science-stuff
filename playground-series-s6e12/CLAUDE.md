@@ -404,6 +404,9 @@ Attribution: B − A solo. Expectation: A solo 0.8360-0.8368 (public any-order G
 | 12-10 17:45 | **SIM-1 ceiling simulation** (`src/sim_aot.py`: world sampled from the saved PR-8 B fold-1 AOT, 699,689 rows, y ~ Bern(.1779), fields in the FIXED csv order → exact Bayes in one pass; `src/sim_students.py`) | **Bayes 0.84134**; LGBM baseline recipe **0.83522** (real .83553); LR one-hot **0.83080** (real .83105) | the sim reproduces both real students to ≤ 0.0003 → a faithful lab at the student level. **Bayes − LGBM = 0.0061** vs real pool − LGBM = 0.0023 → up to ~0.0035 above pool_v6 *if* the real world matches (caveat below) |
 | 12-10 17:50 | SIM-1 decomposition, fold 1 (`src/sim_oracle.py`) | Bayes .84224; LGBM on labels .83557 (corr with Bayes .978); **LGBM regressing the noise-free Bayes log-odds .83879** (corr .990, still improving at 3000 trees); LGBM on 50% of labels .83475 | gap 0.0067 = ~0.0032 label-noise estimation error (halving labels −0.0008, real −0.0006) + **≥ 0.0035 function class** (trees cannot represent the AR-transformer Bayes function even from a noise-free target). Caveat: the sim generator is a fitted model, so its Bayes includes its own fitting idiosyncrasies (unlearnable from samples), as the real GReaT generator has seed-specific ones → the reachable share is open; the AOT student (well-specified class) reads it |
 | 12-10 18:35 | **SIM-1 well-specified student**: PR-8 AOT recipe (labeled, 14 ep, K=16) trained on the sim world, fold 1 (`AOT_SIM=sim_aot src/aot_leg.py`) | **0.83748** (K1 .83643 / K4 .83726); corr with Bayes .986, with sim LGBM .975; AOT + LGBM average **.83830** | even the correctly specified class sits **0.0048 below Bayes** (.84224) with 560k labels, and a 2-class average 0.0039 below → the gap is **shared estimation error from finite labels** (s6e11 SIM finding, again): no member/stacker lever can close it, which is why this week's levers all read ~1e-5. The sim favours the AOT class (+0.0019 over LGBM; on real data they tie at ~.8355) → a ceiling lab, not a recipe lab |
+| 12-10 19:00 | SIM-2 stack of sim students (LGBM + LR + AOT, nested LR on fold 1) | **0.83841** vs Bayes .84224 | a heterogeneous 3-class stack still 0.0038 below Bayes |
+| 12-10 19:45 | **SIM-1 seed pair**: 2nd AOT seed on the sim world, fold 1 | s1 **.83754**; corr(s0, s1) **.9981** vs corr(s, Bayes) **.986**; 2-seed average .83764 | **shared estimation error confirmed**: two seeds agree with each other far more than with Bayes, so averaging recovers +0.0001 of a 0.0046 gap. The ceiling is set by the shared 700k labels, not by model choice or member count |
+| 12-10 19:40 | harvest 7 (evening): next2060 v2 (`realmlp_dec1_s42..s46`, RealMLP + first-decimal keys, solo .8367) → `data/public_conv5/next2060_v2` | 5 seeds jointly (rank + raw) in pool_v6 | **−0.000007** (boot sd .000002) → **null** |
 | 12-10 | next step 0 (K=2 test vs K=4 val on our LM legs) re-examined | — | **moot**: a member's test file is the mean of its 5 fold models, so each test row averages 10 order draws over 5 models — less noisy than the single-model K=4 val score. Closed |
 
 **S-3 (12-10 12:12, before any number): per-member basis expansion in the stacker** (`src/stack_basis.py`). `--rank_raw`
@@ -434,9 +437,11 @@ Expectation: K64 +0.0001…+0.0002 over K16 (≈ 1/K decay), pool delta 0…+0.0
   remove. Expect the pool to move only by real *information*; harvesting keeps the pool level with the public, finals keep it robust.
 - Already closed in s6e11, do not re-pitch (grep there first): semi-supervised EM, orig-only replica e10-e120, replica-init GReaT
   Storyteller, dropout ≠ 0.1, L1/enet/non-negative/clustered/dispersion/region/GBDT/pairwise stackers, meta reweighting.
-- Untested (needs Kaggle GPU after the weekly reset): a label-first GReaT-format leg with the *public* GenTF recipe's capacity
-  (our AOT .8354 < public GenTF .8369 on real data — the gap is our implementation, not the class); SIM-2: does a *pool* of sim students
-  (AOT seeds + LGBM + LR) stall at the same distance from Bayes as the real pool does from the LB top?
+- SIM-2 + seed pair (19:45): a 3-class stack stalls 0.0038 below Bayes, and two AOT seeds correlate .998 with each other vs .986
+  with Bayes → the error is shared by every student trained on the same labels. Implication for the remaining 3 weeks: model-side
+  levers (stronger GenTF, capacity, new classes) are bounded at ~1e-4 by construction; spend effort on (1) harvesting (keeps parity
+  with the public pool), (2) finals robustness (two diverse finals, `select-finals`; E[max] hedge via `kaggle.compare`), and (3) only
+  levers that bring *new information about the generator* (none found in days 1-4: original, test density, memorisation, twins all null).
 - Kaggle GPU still exhausted; local GPU used at 50% duty all day without a reboot.
 
 ---
