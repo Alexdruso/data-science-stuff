@@ -390,11 +390,27 @@ joint) → full 5-fold B leg, then the pool bar (≥ +0.0001 submit; real-by-boo
 Attribution: B − A solo. Expectation: A solo 0.8360-0.8368 (public any-order GenTFs 0.8362-0.8369), B − A +0.0000 to
 +0.0003 (EM on a flexible model mostly sharpens self-consistency), pool delta 0 to +0.00005. Prior 20%.
 
+| Time | Run | Description | OOF AUC / result |
+|---|---|---|---|
+| 12-10 09:50 | harvest 6 (once per session): dimitriostsiakoulias bank **v4** (new: m031 causal GRU, m034 causal LSTM, m035 causal perm7) → `data/public_oof5/dimi_v4`, `data/public_conv5/dimi_v4` | pool_v6 + each (pool_lab, C .002; base .837846) | solo .83479 / .83169 / .83576: **+0.000003 / +0.000001 / +0.000000**, jointly (mean) +0.000002 → **null**. Recurrent density members are absorbed by the transformer chains |
+| 12-10 10:00 | screen: memorisation as a Hamming-kernel LLR vs the 5k original rows (`src/hamming_orig.py`; log Σ_{orig y=1} e^{β·matches} − log Σ_{orig y=0} e^{β·matches}) | train AUC β .5 **.680** → β 3 **.554**; nearest-original label difference .539 | signal *falls* as β moves toward exact copying → the generator does not copy original fragments by label. Pool pricing (dmax, llr_b3) queued |
+| 12-10 11:50 | **PR-8 arm B (transductive), fold 1** (local 2060 at 50% duty, 426 s/epoch, 14 ep, K=16) | mean **0.83552** / lse 0.83549 (K1 .83422, K4 .83517) | fold_member in pool_v6 (fold-1 base .837280): mean **−0.000005**, lse +0.000001, joint −0.000007; maxcorr .989 → **FAIL** (bar +0.00005). Fitting the density of the scored rows does not decorrelate the member. Arm A (control) running for attribution |
+| 12-10 12:10 | near-twin screen (`src/near_twins.py`: rows agreeing on ≥ 26 of 27 fields, hash per dropped field) | **0 rows** in train+test have a 26/27 twin | the generator's rows are high-entropy; no near-copy channel. ≥ 25/27 running |
+| 12-10 | next step 0 (K=2 test vs K=4 val on our LM legs) re-examined | — | **moot**: a member's test file is the mean of its 5 fold models, so each test row averages 10 order draws over 5 models — less noisy than the single-model K=4 val score. Closed |
+
+**S-3 (12-10 12:50, before any number): per-member basis expansion in the stacker** (`src/stack_basis.py`). `--rank_raw`
+(rank-logit + raw log-odds = 2 bases per member) was the largest own gain (+0.000064). Closed in s6e11: L1/elastic-net,
+non-negative, clustered, dispersion, region, GBDT-residual stackers — all *combiner* changes; a richer per-member
+*input* basis was never tried. Arms on cached pool_v6 (C .002, nested 7/13/99), for the generative members' raw columns
+only (name pattern; the family that carries the pool): **sq** = signed square r·|r|, **hinge** = tail hinges at the
+OOF q05/q95. **Bar:** delta ≥ +0.00003 and ≥ 2 paired-bootstrap sd → adopt into pool_v7. Expectation: +0.00000…+0.00003
+(rank_raw already gives the LR a scale; curvature is second order). Prior 15%.
+
 ---
 
 ## Next steps (remove each item when implemented)
 
-0. (12-08) **Test-side order noise in our LM legs**: lm_bpe_ep8/desc/asc were scored K=4 orders on val but K=2 on test, so
+0. (closed 12-10, see Day 4) ~~**Test-side order noise in our LM legs**: lm_bpe_ep8/desc/asc were scored K=4 orders on val but K=2 on test, so
    our top-weighted member (pool_v5 weight .065 + .051 raw) is noisier on test than the stacker assumes — invisible in CV,
    costs private. Any future LM leg: `--k_test` ≥ `--k_val` and `--keep_models` (also enables a ceiling simulation:
    sample from the saved label-first LM, compare students to its exact Bayes posterior, measure the headroom).
