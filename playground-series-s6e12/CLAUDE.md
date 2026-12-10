@@ -408,6 +408,7 @@ Attribution: B − A solo. Expectation: A solo 0.8360-0.8368 (public any-order G
 | 12-10 19:45 | **SIM-1 seed pair**: 2nd AOT seed on the sim world, fold 1 | s1 **.83754**; corr(s0, s1) **.9981** vs corr(s, Bayes) **.986**; 2-seed average .83764 | **shared estimation error confirmed**: two seeds agree with each other far more than with Bayes, so averaging recovers +0.0001 of a 0.0046 gap. The ceiling is set by the shared 700k labels, not by model choice or member count |
 | 12-10 19:40 | harvest 7 (evening): next2060 v2 (`realmlp_dec1_s42..s46`, RealMLP + first-decimal keys, solo .8367) → `data/public_conv5/next2060_v2` | 5 seeds jointly (rank + raw) in pool_v6 | **−0.000007** (boot sd .000002) → **null** |
 | 12-10 20:05 | screen: "derived columns" (public EDA simarbirsinghsandhu: burnout / work-life = f(other columns) + noise) — label-free OLS residuals over train+test as extra LGBM inputs (`src/resid_screen.py`, baseline recipe, fold 1) | R² burnout .583 / WLB .506; LGBM raw **.83555** → +residuals **.83547** | **null**: the derived-column structure is real but the raw columns already carry it; no pool pricing needed |
+| 12-10 20:08 | **SIM-3 pseudo-labels** (user idea: use a strong model's test predictions as extra training data; `src/sim_pseudo.py`, sim fold 1, LGBM baseline recipe) | teacher T .83557; **+300k rows soft-labelled by T .83569 (+0.00012)**; +300k TRUE labels .83583 (+0.00026); T+P avg .83575 | pseudo-labels recover ~half of what real extra labels give (soft targets are smoother than 0/1 labels); even real +54% data is worth only +0.00026 to one model → PR-10 on real data |
 | 12-10 | next step 0 (K=2 test vs K=4 val on our LM legs) re-examined | — | **moot**: a member's test file is the mean of its 5 fold models, so each test row averages 10 order draws over 5 models — less noisy than the single-model K=4 val score. Closed |
 
 **S-3 (12-10 12:12, before any number): per-member basis expansion in the stacker** (`src/stack_basis.py`). `--rank_raw`
@@ -444,6 +445,14 @@ Expectation: K64 +0.0001…+0.0002 over K16 (≈ 1/K decay), pool delta 0…+0.0
   with the public pool), (2) finals robustness (two diverse finals, `select-finals`; E[max] hedge via `kaggle.compare`), and (3) only
   levers that bring *new information about the generator* (none found in days 1-4: original, test density, memorisation, twins all null).
 - Kaggle GPU still exhausted; local GPU used at 50% duty all day without a reboot.
+
+**PR-10 (12-10 20:12, before any number): fold-honest generative pseudo-label student** (`src/real_pseudo.py`). Per fold k:
+teacher = our BPE LM's fold-k model (`_clm_first_ep8_first/f{k}_test.npy`, never saw fold k) labels the 299,867 test rows
+(soft, p = sigmoid(log-odds)); student = LGBM baseline recipe on the training folds + the test rows twice (y=1 weight p, y=0
+weight 1−p); control = same recipe without them; early stopping on an inner 10% of the training folds (never fold k).
+SIM-3 measured +0.00012 for a same-class teacher; here the teacher is a different kind (generative), so the student is a tree
+that carries LM knowledge. **Bar:** pool_v6 + student delta ≥ +0.00003 (and > 2 boot sd) → full leg with test predictions.
+Expectation: student solo ≈ control + 0.0002…0.0005, pool delta 0…+0.00003. Prior 15%.
 
 ---
 
