@@ -6,6 +6,7 @@ one pass: log P(x|1) - log P(x|0) + prior log-odds). Writes data/sim_aot/{codes.
     MLM_DUTY=0.5 python src/sim_aot.py --tag u --fold 1 --n 699689
 """
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -30,7 +31,7 @@ m = AOT(sizes, 256, 6, 8, 0.1).to(DEV)
 m.load_state_dict(torch.load(root / "results" / f"_aot_{a.tag}_raw" / f"f{a.fold}_model.pt", map_location=DEV))
 m.eval()
 nf, lo = m.nf, m.lo
-g = torch.Generator(device=DEV).manual_seed(123)
+g = torch.Generator(device=DEV).manual_seed(123 + int(os.environ.get("SIM_SEED", "7")))
 
 
 @torch.no_grad()
@@ -59,7 +60,7 @@ def bayes(x: torch.Tensor) -> np.ndarray:
     return (l1 - l0).cpu().numpy() + np.log(a.prior / (1 - a.prior))
 
 
-rng = np.random.default_rng(7)
+rng = np.random.default_rng(int(os.environ.get("SIM_SEED", "7")))
 y = (rng.random(a.n) < a.prior).astype(np.int64)
 codes = np.zeros((a.n, nf), np.int32)
 bay = np.zeros(a.n, np.float32)
@@ -75,7 +76,7 @@ for s in range(0, a.n, a.bs):
         time.sleep((time.time() - t1) * (1.0 / DUTY - 1.0))
     if (s // a.bs) % 10 == 0:
         print(f"{s + a.bs} rows {time.time() - t0:.0f}s", flush=True)
-out = root / "data" / "sim_aot"
+out = root / "data" / os.environ.get("SIM_OUT", "sim_aot")
 out.mkdir(exist_ok=True)
 np.save(out / "codes.npy", codes - np.array(lo[:nf], dtype=np.int32))  # per-field local codes
 np.save(out / "y.npy", y)
