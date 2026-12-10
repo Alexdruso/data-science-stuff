@@ -352,7 +352,7 @@ LB 10:00: top 0.83945 (URAD, 12-01, unchanged), the public blends 0.83899-0.8392
 **exhausted** (push refused) → GPU work runs locally at 50% duty (`MLM_DUTY=0.5`, ~88 W of 160 W) to stay clear of the
 reboot trigger. Public read: mathsonchain's final pair CV 0.837477 (below our 0.837848).
 
-**PR-7 (12-09 10:55, before any number): label-conditioned masked field transformer, PLL readout** (`src/mlm_leg.py`).
+**PR-7 (12-09 10:10, before any number): label-conditioned masked field transformer, PLL readout** (`src/mlm_leg.py`).
 Every generative member of the pool (193 matching names; no masked / bidirectional / pseudo-likelihood member) is an
 autoregressive chain. This leg is a bidirectional encoder over exact-value field tokens (values with count < 10 → quantile
 bins; vocab 5.7k) + a label token, trained with an any-subset masking objective (45% single-field masks, 40% U(0,1)-rate
@@ -366,7 +366,29 @@ pll 0.830-0.835, maxcorr with the pool's members ~.97-.98, delta 0 to +0.00005. 
 
 | Time | Run | Description | OOF AUC / result |
 |---|---|---|---|
-| 12-09 10:10 | harvest 5 (once per session): godofthunder2407 LightGBM ensemble (337 MB), georgymamarin 55-model update, jinusun credited partner files → `data/public_oof4/` | — | conversion/pricing pending |
+| 12-09 10:10 | harvest 5 (once per session): godofthunder2407 LightGBM ensemble (337 MB), georgymamarin 55-model update, jinusun credited partner files → `data/public_oof4/` | pool_v6 + lgbm_champion / lgbm_3_10000 (pool_lab, C .002) | solo .83609 / .83609, **+0.000002 / +0.000001 → null**. georgymamarin update = same member columns + a stack133 file (dropped as a stack); jinusun = submission files only |
+| 12-09 11:00 | **PR-7 MLM leg, fold 1** (local RTX 2060 at 50% duty, d256 L6 ep12, 156 s/epoch, scoring 9 min) | direct **0.83231**, pll **0.75110** (corr .71) | fold_member in pool_v6: direct **−0.000003** (maxcorr .977), pll **−0.000064** (maxcorr .733), joint −0.000069 → **FAIL**. PLL = 27·LLR − Σ LLR(x_−j) cancels the evidence the correlated wellbeing scores share (each field is predictable from the others given y), so it is decorrelated but weak; the direct head of an any-subset MLM is a weak discriminative transformer. Bidirectional/pseudo-likelihood generative readouts closed. Run killed after fold 1 |
+
+
+## Day 4 session (2026-12-10, 09:30 → 22:00)
+
+Kaggle GPU quota still exhausted (weekly reset Saturday) → local RTX 2060 at 50% duty. The 12-09 `aot_leg.py` run never
+produced output: its full-vocabulary head materialised [B, 27, V=5.7k] float32 logits and OOM'd on 6 GB. Fixed today
+(per-field logits grouped by the field each position predicts; nothing of size V×B×27 exists any more).
+
+**PR-8 (12-10 09:55, before any number): transductive any-order field-token LM** (`src/aot_leg.py`). Any-order causal
+transformer over exact-value field tokens, label first, d256 L6, 14 epochs, lr 1e-3, bs 1024, all fold-train rows, K=16
+random orders scored per row (readouts `mean` = mean over orders of LLR, `lse` = logsumexp-mixture over orders).
+Arms (fold 1): **B `--unl`** = additionally trains on the 440k *unlabeled* rows (val fold + test) by the marginal
+likelihood −log Σ_y π_y P(x|y) (bs_u 512 per step, λ_u 1, ramped over epoch 1); **A** = labeled rows only (control).
+Rationale: every pool member (public and ours) learned from the same 700k labeled train rows; a generative model that
+also fits the density of the rows it scores (val ↔ test symmetric, so the OOF is honest) carries information none of
+them has — a difference in *kind* of information, not of model (lesson 7). Not positive-limited here (day 1) but
+halving positives still costs 0.0006, so +63% rows (unlabeled) has room. Instrument: fold-1 solo AUC and
+`fold_member_eval` inside pool_v6 (both readouts, jointly). **Bar:** B fold_member delta ≥ +0.00005 (best readout or
+joint) → full 5-fold B leg, then the pool bar (≥ +0.0001 submit; real-by-bootstrap ≥ +0.00005 → board candidate).
+Attribution: B − A solo. Expectation: A solo 0.8360-0.8368 (public any-order GenTFs 0.8362-0.8369), B − A +0.0000 to
++0.0003 (EM on a flexible model mostly sharpens self-consistency), pool delta 0 to +0.00005. Prior 20%.
 
 ---
 
